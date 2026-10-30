@@ -9,9 +9,24 @@
   "homepage": "https://docs.futureagi.com",
   "repository": "https://github.com/future-agi/skills",
   "license": "Apache-2.0",
-  "keywords": ["futureagi", "llm", "agents", "observability", "tracing", "evaluation", "simulation", "guardrails", "prompt-management", "mcp"],
+  "keywords": [
+    "futureagi",
+    "llm",
+    "agents",
+    "observability",
+    "tracing",
+    "evaluation",
+    "simulation",
+    "guardrails",
+    "prompt-management",
+    "mcp"
+  ],
   "category": "developer-tools",
   "logo": "assets/logo.png",
   "skills": "./skills/",
-  "mcpServers": "./.mcp.json"
+  "mcpServers": {
+    "futureagi": {
+      "url": "https://api.futureagi.com/mcp"
+    }
+  }
 }

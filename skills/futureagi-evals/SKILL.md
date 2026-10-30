@@ -49,7 +49,15 @@ If the user can't say what good looks like yet, don't invent metrics. Run failur
 
 ### 3. Pick the cheapest evaluator that's valid
 
-Go in this order and stop at the first one that measures the behavior: a deterministic local metric (`contains`, `is_json`, `json_schema`, `regex`, `equals`), then a local model-based metric (`faithfulness`, `groundedness`, `task_completion`), then a Turing cloud template (`turing_flash`, `turing_small`, `turing_large`), then a custom LLM judge, then a platform custom template. Don't default to an LLM judge. When two options trade off cost against fidelity, show both and let the user choose. See [references/choose-an-evaluator.md](references/choose-an-evaluator.md).
+Go in this order and stop at the first one that measures the behavior:
+
+1. A deterministic local metric (`contains`, `is_json`, `json_schema`, `regex`, `equals`).
+2. A local NLI or embedding metric (`faithfulness`, `hallucination_score`, `embedding_similarity`). These need the `agent-learning-kit[nli]` or `[embeddings]` extra; see the gotchas.
+3. A Turing cloud template (`turing_flash`, `turing_small`, `turing_large`).
+4. A custom LLM judge.
+5. A platform custom template.
+
+Don't default to an LLM judge. When two options trade off cost against fidelity, show both and let the user choose. See [references/choose-an-evaluator.md](references/choose-an-evaluator.md).
 
 ### 4. Check every judge before trusting it
 
@@ -90,9 +98,10 @@ evaluate(prompt="Score 0-1: does the reply resolve the user's question?",
 
 - It returns `EvalResult(eval_name, score, passed, reason, latency_ms, status, error, metadata)`. A list of names returns a `BatchResult`, which you can iterate or call `.get(name)` on.
 - `passed` defaults to `score >= 0.5`. Set your own threshold for gating and say what it is.
-- Input names are mapped for you (`output` to response, `context` to contexts, `input` or `query` to query, `expected_output` to reference), but each metric needs particular inputs. When a result says `failed`, read its `error` before changing anything else.
+- Input names are mapped for you (`output` to response, `context` to contexts, `input` or `query` to query, `expected_output` to reference), but each metric needs particular inputs. For example, `groundedness` needs `input` as well as `context`, and the agent metrics (`task_completion`, `trajectory_score`, ...) need a `trajectory`.
+- **A missing input doesn't fail.** It returns `status="completed"`, `score=0.0` and a `reason` that starts with `Input validation failed`. Check for that before you trust any zero. A real failure gives `status="failed"` with an `error`.
 - Don't mix local and Turing metrics in one batch call. Pass `model=` and the local ones come back with no score.
-- Code you can verify without credentials: run a local metric first, then switch the engine.
+- To verify code without credentials, run a local metric first, then switch the engine. Always include one known-bad example, so you can see the metric actually fail.
 
 ## Gotchas
 
@@ -103,5 +112,8 @@ evaluate(prompt="Score 0-1: does the reply resolve the user's question?",
 | Treating `sampling_rate` as a fraction | `create_eval_task` takes a percentage from 1 to 100 |
 | `run_dataset_evals` with template IDs | It takes the **attached** eval IDs from `list_dataset_evaluations(eval_type="user")` |
 | Turing results with `score=None` in a mixed batch | Split local and cloud metrics into separate calls |
+| Local `faithfulness`, `hallucination_score`, `factual_consistency`, `contradiction_detection` or `claim_support` without the `[nli]` extra | They silently fall back to lexical heuristics, which passed "Paris is the capital of Germany" against a context saying Paris is France's capital. Install `agent-learning-kit[nli]`, or use a Turing template |
+| `embedding_similarity` raising `ImportError` | It needs `agent-learning-kit[embeddings]` (sentence-transformers) |
+| Trusting `score=0.0` | Check `reason` for `Input validation failed` (a missing required input) |
 | Trusting an aggregate over errored rows | Check completed and errored counts first |
 | Renaming an evaluator between runs | Stable names are join keys; create a new name only for a new criterion |

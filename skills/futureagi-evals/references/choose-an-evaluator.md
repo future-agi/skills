@@ -28,6 +28,13 @@ Run `python -c "from fi.evals.local.registry import get_registry as g; print(sor
 - **Factuality**: `factual_consistency`, `contradiction_detection`, `hallucination_score`, `multi_hop_reasoning`
 - **Agents and tools**: `function_call_accuracy`, `function_call_exact_match`, `function_name_match`, `parameter_validation`, `tool_selection_accuracy`, `task_completion`, `goal_progress`, `step_efficiency`, `trajectory_score`, `reasoning_quality`, `action_safety`
 
+**Extras matter.**
+
+- The NLI-based metrics (`faithfulness`, `hallucination_score`, `factual_consistency`, `contradiction_detection`, `claim_support`) use a transformer NLI model only when `agent-learning-kit[nli]` is installed (it pulls in torch). Without it they silently fall back to lexical heuristics that miss contradictions.
+- `embedding_similarity` and the other semantic metrics need `[embeddings]`; without it, `embedding_similarity` raises `ImportError`.
+- Some metrics need structured inputs: the RAG metrics take `input` plus `context`, and the agent metrics take a `trajectory`.
+- Whatever you pick, run it on a known-good **and** a known-bad example before relying on it.
+
 `augment=True, model=...` runs the local heuristic first and then has an LLM refine it. It's supported for `faithfulness`, `hallucination_score`, `task_completion`, `action_safety`, `reasoning_quality`, `claim_support` and `factual_consistency`.
 
 ## Turing cloud templates

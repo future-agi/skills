@@ -9,7 +9,18 @@
   "homepage": "https://docs.futureagi.com",
   "repository": "https://github.com/future-agi/skills",
   "license": "Apache-2.0",
-  "keywords": ["futureagi", "llm", "agents", "observability", "tracing", "evaluation", "simulation", "guardrails", "prompt-management", "mcp"],
+  "keywords": [
+    "futureagi",
+    "llm",
+    "agents",
+    "observability",
+    "tracing",
+    "evaluation",
+    "simulation",
+    "guardrails",
+    "prompt-management",
+    "mcp"
+  ],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
@@ -18,7 +29,10 @@
     "longDescription": "Workflows for instrumenting apps with traceAI, running and calibrating evaluations, investigating production failures, simulating users, managing prompts, routing traffic through the Agent Command Center gateway, and migrating from other platforms, plus the hosted Future AGI MCP server.",
     "developerName": "Future AGI",
     "category": "Developer Tools",
-    "capabilities": ["Read", "Write"],
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
     "defaultPrompt": [
       "Add Future AGI tracing to this app and verify the traces.",
       "Why is my agent failing in production? Use Future AGI.",
@@ -27,6 +41,8 @@
     ],
     "websiteURL": "https://futureagi.com",
     "brandColor": "#7857FC",
-    "logo": "./assets/logo.png"
+    "logo": "./assets/logo.png",
+    "privacyPolicyURL": "https://futureagi.com/privacy",
+    "termsOfServiceURL": "https://futureagi.com/terms"
   }
 }

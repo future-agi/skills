@@ -29,6 +29,34 @@ check("evaluate signature", {"prompt", "engine", "model", "augment", "config", "
 missing = evaluate("no_such_metric_xyz", output="x")
 check("unknown local metric fails softly", missing.status == "failed" and missing.error)
 
+# A missing required input is NOT a failure: status completed, score 0.0, reason "Input validation failed".
+invalid = evaluate("groundedness", output="Paris is the capital of France.", context=["Its capital is Paris."])
+check("missing input -> completed/0.0/'Input validation failed'",
+      invalid.status == "completed" and invalid.score == 0.0 and invalid.reason.startswith("Input validation failed"),
+      (invalid.status, invalid.score, invalid.reason[:60]))
+
+# The CI-gate snippet in ci-gates.md.
+schema = {"type": "object", "properties": {"answer": {"type": "string"}}, "required": ["answer"]}
+good, bad = (evaluate("json_schema", output=o, schema=schema) for o in ('{"answer": "hi"}', '{"nope": 1}'))
+check("json_schema gate snippet", good.passed is True and bad.passed is False, (good.reason, bad.reason))
+
+# Without the [nli] extra, NLI metrics fall back to heuristics that miss an obvious contradiction.
+# Canary: if this starts failing, the fallback improved - update the evals skill's gotchas.
+try:
+    import transformers  # noqa: F401
+    has_nli = True
+except ImportError:
+    has_nli = False
+if not has_nli:
+    contradiction = evaluate("faithfulness", output="Paris is the capital of Germany.",
+                             context="France is a country in Europe. Its capital is Paris.")
+    check("faithfulness heuristic fallback misses contradiction (documented)", contradiction.score == 1.0, contradiction)
+    try:
+        evaluate("embedding_similarity", output="a", expected_output="b")
+        check("embedding_similarity without [embeddings] raises ImportError (documented)", False)
+    except ImportError:
+        check("embedding_similarity without [embeddings] raises ImportError (documented)", True)
+
 # --- local metric catalog named in futureagi-evals/references/choose-an-evaluator.md
 from fi.evals.local.registry import get_registry  # noqa: E402
 

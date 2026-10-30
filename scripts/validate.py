@@ -139,6 +139,12 @@ def check_manifests() -> None:
             fail(".mcp.json: futureagi server url changed; update shared/platform.md too")
     except Exception as exc:  # noqa: BLE001
         fail(f".mcp.json: {exc}")
+    try:  # Cursor gets an inline, url-only config (its remote entries take no `type`)
+        cursor = json.loads((ROOT / ".cursor-plugin/plugin.json").read_text())["mcpServers"]["futureagi"]
+        if cursor.get("url") != "https://api.futureagi.com/mcp":
+            fail(".cursor-plugin/plugin.json: mcpServers.futureagi.url differs from .mcp.json")
+    except Exception as exc:  # noqa: BLE001
+        fail(f".cursor-plugin/plugin.json mcpServers: {exc}")
 
 
 def check_readme(skill_names: list[str]) -> None:

@@ -22,17 +22,20 @@ The pattern: load a frozen dataset file, run the app (or recorded outputs) per r
 ```python
 from fi.evals import evaluate
 
-def test_answers_are_grounded(rows):          # rows: fixture loading a frozen JSONL
-    results = [evaluate("faithfulness", output=r["output"], context=r["context"]) for r in rows]
-    errored = [r for r in results if r.status != "completed"]
-    assert not errored, f"{len(errored)} eval errors, first: {errored[0].error}"
+def test_replies_match_schema(rows, reply_schema):   # rows: fixture loading a frozen JSONL
+    results = [evaluate("json_schema", output=r["output"], schema=reply_schema) for r in rows]
+    broken = [r for r in results if r.status != "completed" or r.reason.startswith("Input validation failed")]
+    assert not broken, f"{len(broken)} rows not evaluated, first: {broken[0].error or broken[0].reason}"
     rate = sum(r.passed for r in results) / len(results)
-    assert rate >= 0.90, f"faithfulness pass rate {rate:.0%} < 90%"
+    assert rate >= 0.98, f"schema pass rate {rate:.0%} < 98%"
 ```
+
+Check the metric's input names with `get_registry().create(name, {}).input_model.model_fields` before you write the gate. A misnamed input scores 0.0 with "Input validation failed" rather than raising an error.
 
 - Use thresholds taken from the current baseline (for example, baseline minus an agreed tolerance), not aspirational ones.
 - Print the failing rows' reasons in the assertion message so the PR author can act without rerunning.
 - Keep Turing and LLM-judge checks in a separate, clearly named job, because they cost money and are slower.
+- For local NLI metrics (`faithfulness` and similar), install `agent-learning-kit[nli]` in the CI image. Without it they silently fall back to weak heuristics. Pin a row that should fail, so you can see the gate catch it.
 
 ## 2. Platform-tracked pipeline runs
 

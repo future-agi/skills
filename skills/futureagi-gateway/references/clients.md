@@ -5,7 +5,7 @@ description: Point each LLM client at the Agent Command Center gateway - base UR
 
 # Gateway client recipes
 
-Cloud host: `https://gateway.futureagi.com`. Auth: `Authorization: Bearer $AGENTCC_API_KEY`; the gateway also accepts `x-api-key`. Endpoints: `/v1/chat/completions`, `/v1/responses`, `/v1/models`, `/v1/embeddings`, native Anthropic `/v1/messages`, and Gemini `/v1beta/models/{model}:generateContent`. Docs: https://docs.futureagi.com/docs/command-center/quickstart and https://docs.futureagi.com/docs/command-center/api/endpoints.
+Cloud host: `https://gateway.futureagi.com`. Auth: `Authorization: Bearer $AGENTCC_API_KEY`; the gateway also accepts `x-api-key`. Endpoints: `/v1/chat/completions`, `/v1/responses`, `/v1/models`, native Anthropic `/v1/messages`, and Gemini `/v1beta/models/{model}:generateContent`. Embeddings, files, batch and media endpoints are documented under the API reference. Docs: https://docs.futureagi.com/docs/command-center/quickstart and https://docs.futureagi.com/docs/command-center/api/endpoints.
 
 ## The base URL rule
 
@@ -59,7 +59,7 @@ The gateway resolves a model in this order:
 3. A `provider/model` prefix (`openai/gpt-4o`, `anthropic/claude-sonnet-4-6`, `vertex_ai/gemini-2.5-flash`).
 4. The single configured provider, if there's only one.
 
-Otherwise it returns `model_not_found`. Keep the app's existing model strings when they resolve, and use the `provider/model` form when several providers are configured. `GET /v1/models` lists what the key can reach.
+Otherwise it returns `model_not_found`. Keep the app's existing model strings when they resolve, and use the `provider/model` form when several providers are configured. `GET /v1/models` lists the available models.
 
 ## Self-hosted gateway
 
