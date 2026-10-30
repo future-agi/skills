@@ -11,14 +11,14 @@ description: Send traces to Future AGI from Java, C#, raw OpenTelemetry, or exis
 | --- | --- |
 | Traces URL | `https://api.futureagi.com/tracer/v1/traces` (OTLP/HTTP protobuf). As a generic `OTEL_EXPORTER_OTLP_ENDPOINT`, use `https://api.futureagi.com/tracer`, and the SDK appends `/v1/traces` |
 | Headers | `X-Api-Key: $FI_API_KEY`, `X-Secret-Key: $FI_SECRET_KEY` |
-| Resource attributes | `project_name=<name>` (**required**: HTTP 400 without it) and `project_type=observe`. A missing project is created on first use |
+| Project | The `project_name=<name>` resource attribute, or on current collectors an `X-Project-Name` header (alias `FI-Project-Name`); the resource attribute wins. Add `project_type=observe`. Without any project identification the request fails with 400. A missing project is created on first use |
 | Signals | Traces only, no metrics or logs |
-| Compression | gzip works on cloud and on self-hosted v1.56.0 or later. `none` always works |
+| Compression | OTLP/HTTP: gzip works on cloud and on self-hosted v1.56.0 or later, and uncompressed always works. gRPC: uncompressed only (gzip gets `UNIMPLEMENTED`) |
 | gRPC | `https://grpc.futureagi.com` |
 
 Self-hosted: the collector listens on `:4318` (`/v1/traces` or `/tracer/v1/traces`). The old `/api/public/otel/...` route doesn't ingest spans.
 
-Status codes: 400 means `project_name` is missing (or gzip on an old self-hosted build). 401 means bad keys. **A 200 can still mean dropped spans** when the project can't be resolved for the key, so always confirm the trace arrived.
+Status codes: 400 covers missing project identification, a malformed OTLP body, an invalid project header, or gzip on an old self-hosted build. 401 means bad keys. **A 200 can still mean dropped spans** when the project can't be resolved for the key, so always confirm the trace arrived.
 
 Example environment for any OpenTelemetry SDK:
 

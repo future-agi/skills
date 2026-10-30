@@ -52,7 +52,7 @@ Pick the instrumentor package or packages from the framework table, list the fil
 | Authenticated users | `using_user(user_id)` with the app's real ID | Per-user debugging and cost |
 | Several features or routes, tenants, plans | `using_metadata({...})` or `using_tags([...])` | Lets you slice dashboards, evals and alerts |
 | Prompts managed in Future AGI | `using_attributes(prompt_template=..., prompt_template_label=...)` | Compares quality by prompt version |
-| PII or secrets in prompts | `TraceConfig(...)` or `FI_HIDE_*` / `FI_PII_REDACTION=true` | Keeps sensitive data out of traces |
+| PII or secrets in prompts | `TraceConfig(...)` or `FI_HIDE_*` / `FI_PII_REDACTION=true`. Not every integration honors these (see the Python reference), so verify | Keeps sensitive data out of traces |
 | Custom steps (routing, post-processing) | FITracer spans with a `fi_span_kind` | Shows which step failed |
 
 Use real IDs, never placeholders like `"user_123"`. If the call site can't reach a real identity, ask what to use.
@@ -102,7 +102,7 @@ Instrumentation isn't done when the code compiles.
 | No traces at all | No `tracer_provider=` passed, keys missing when `register()` ran, the process exited before flushing, or a wrong `FI_BASE_URL` (self-hosted should point at the collector, `:4318`) |
 | Traces in an "experiment" project | `project_type` left at its default |
 | LiteLLM calls missing | `from litellm import completion` ran before instrumenting. Instrument first, or call `litellm.completion` |
-| Session or user missing on some spans | The spans came from a plain OpenTelemetry tracer; context helpers apply to instrumentor and FITracer spans only |
+| Session or user missing on some spans | Either the spans came from a raw OpenTelemetry tracer (some integrations use one), or an `async def` was decorated with the helper. Use `async with` inside the function |
 | A stdio MCP server breaks after adding tracing | `register(verbose=True)` printed to stdout. Pass `verbose=False` |
 | Streaming spans never end | The app breaks out of the stream early. Spans close only when the stream is exhausted |
 

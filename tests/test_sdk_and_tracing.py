@@ -61,6 +61,31 @@ for kind in ["TOOL", "CHAIN", "LLM", "RETRIEVER", "EMBEDDING", "AGENT", "RERANKE
 check("TraceConfig masking fields", {"hide_inputs", "hide_outputs", "hide_input_messages", "hide_output_messages",
                                      "pii_redaction"} <= params(TraceConfig.__init__) | set(getattr(TraceConfig, "__dataclass_fields__", {})))
 
+# Context helpers: `async with` keeps context; the decorator form on an async function does not.
+import asyncio  # noqa: E402
+from fi_instrumentation import get_attributes_from_context, using_session  # noqa: E402
+
+
+async def _with_block():
+    async with using_session("s-async"):
+        return dict(get_attributes_from_context()).get("session.id")
+
+
+@using_session("s-deco")
+async def _decorated():
+    return dict(get_attributes_from_context()).get("session.id")
+
+
+check("async with using_session keeps context", asyncio.run(_with_block()) == "s-async")
+check("decorator on async def loses context (documented)", asyncio.run(_decorated()) is None)
+
+# Self-hosted split: the tracer can take an explicit collector endpoint.
+from fi_instrumentation import HTTPSpanExporter  # noqa: E402
+
+exp = HTTPSpanExporter(endpoint="http://localhost:4318/tracer/v1/traces")
+check("HTTPSpanExporter honors explicit endpoint", getattr(exp, "_endpoint", None) == "http://localhost:4318/tracer/v1/traces",
+      getattr(exp, "_endpoint", None))
+
 # --- the silent span drop: instrumentors need tracer_provider= ------------------------
 import httpx  # noqa: E402
 from openai import OpenAI  # noqa: E402

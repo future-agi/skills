@@ -13,11 +13,16 @@ description: Pick the evaluator type for a metric - local metric, Turing cloud t
 | Similarity to a reference answer (BLEU, ROUGE, Levenshtein, embeddings) | Local metric | Cheap. Only valid when a reference truly exists |
 | RAG grounding or retrieval quality | Local RAG metric first, Turing `groundedness`/`context_adherence` when you need a stronger judge | Local ones are fast enough to run on every row |
 | Agent tool use or trajectory | Local `function_call_accuracy`, `tool_selection_accuracy`, `trajectory_score`, `step_efficiency` | Scores the structure of the agent's run, not the wording |
-| Safety, tone, bias, PII, prompt injection | Turing template (`toxicity`, `pii`, `prompt_injection`, `bias_detection`, ...) | Tuned judges, and the same names work in Protect |
+| Safety, tone, bias, PII, prompt injection | Turing template (`toxicity`, `pii`, `prompt_injection`, `bias_detection`, ...) | Tuned cloud judges. Protect accepts only `toxicity`, `bias_detection`, `prompt_injection` and `data_privacy_compliance`, so don't pass `pii`, `tone` or other template names to Protect |
 | A product-specific rubric | Custom LLM judge (`evaluate(prompt=..., engine="llm")`), then promote it to a platform template once it's calibrated | You own the rubric; the platform version can run online and on datasets |
 | Several criteria rolled into one release score | Composite eval | Weighted roll-up you can still break down |
 
-## Local metrics (offline, `agent-learning-kit`)
+## Local metrics (in-process, `agent-learning-kit`)
+
+"Local" means the metric runs in your process. It doesn't always mean offline:
+
+- `contains_valid_link` sends an HTTP HEAD request to the first URL it finds. Use `contains_link` for an offline syntax check.
+- Some metrics need optional extras, and cached model or NLTK assets, to run offline.
 
 Run `python -c "from fi.evals.local.registry import get_registry as g; print(sorted(g().list_metrics()))"` to get the live list. As of 0.3.4 there are 72, including:
 

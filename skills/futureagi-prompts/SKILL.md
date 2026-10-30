@@ -58,7 +58,7 @@ with using_attributes(prompt_template="support-agent", prompt_template_label="Pr
 
 ## MCP tools
 
-`list_prompt_templates`, `get_prompt_template`, `list_prompt_versions`, `create_prompt_template`, `update_prompt_template`, `run_prompt` (costs credits) and `get_prompt_run`. Read each schema before calling it. Creating and updating templates changes what every app fetching that label receives, so get approval and say which label moves.
+`list_prompt_templates`, `get_prompt_template`, `list_prompt_versions`, `create_prompt_template`, `update_prompt_template`, `run_prompt` (costs credits) and `get_prompt_run`. Read each schema before calling it. `create_prompt_template` and `update_prompt_template` handle metadata (name, description, variables, folder, placeholders), not message content, commits or labels. Do those through the SDK or the Workbench. Changing a template changes what every app fetching that label receives, so get approval and say which label moves.
 
 ## Rules
 

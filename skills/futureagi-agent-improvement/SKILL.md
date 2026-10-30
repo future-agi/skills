@@ -61,7 +61,7 @@ Write one evaluator per failure mode: deterministic where possible, otherwise a 
 
 ### 5. Measure the baseline
 
-Run the evaluators over the dataset with the **current** prompt and agent (`configure_dataset_evaluation`, then `run_dataset_evals`, or an experiment arm, after approval). Record the per-mode pass rates and the completed-versus-errored counts. Every later claim is relative to this.
+First replay the **current** prompt or agent on the frozen inputs and store its outputs. Evaluating the dataset alone only scores whatever outputs are already there. For platform prompts, use `add_dataset_prompt`; otherwise use the app's own runner. Then attach and run the evaluators (`configure_dataset_evaluation`, then `run_dataset_evals`). Alternatively, use a baseline experiment arm, which generates and scores the outputs in one step. Get approval first. Record the per-mode pass rates and the completed-versus-errored counts. Every later claim is relative to this.
 
 ### 6. Fix the layer that's actually broken
 
