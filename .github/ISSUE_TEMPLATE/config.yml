@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Future AGI product bug
+    url: https://github.com/future-agi/future-agi/issues
+    about: Bugs in the platform, SDKs or traceAI themselves.
+  - name: Docs error
+    url: https://github.com/future-agi/docs/issues
+    about: Mistakes on docs.futureagi.com.

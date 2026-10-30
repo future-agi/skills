@@ -1,0 +1,17 @@
+{
+  "name": "futureagi",
+  "displayName": "Future AGI",
+  "version": "0.1.0",
+  "description": "Skills and the Future AGI MCP server for tracing, evaluating, simulating, guarding and improving LLM apps and agents with Future AGI.",
+  "author": {
+    "name": "Future AGI"
+  },
+  "homepage": "https://docs.futureagi.com",
+  "repository": "https://github.com/future-agi/skills",
+  "license": "Apache-2.0",
+  "keywords": ["futureagi", "llm", "agents", "observability", "tracing", "evaluation", "simulation", "guardrails", "prompt-management", "mcp"],
+  "category": "developer-tools",
+  "logo": "assets/logo.png",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

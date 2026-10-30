@@ -1,0 +1,43 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"   # weekly: catch docs moves and new package releases
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate skills (offline)
+        run: python3 scripts/validate.py
+      - name: Validate docs and repo URLs (online)
+        run: python3 scripts/validate.py --online
+      - name: Installer smoke test
+        run: |
+          tmp="$(mktemp -d)" && cd "$tmp"
+          "$GITHUB_WORKSPACE/install.sh" --agent claude
+          test -f .agents/skills/futureagi/SKILL.md
+          test -L .claude/skills
+
+  snippets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - name: Smoke-test documented snippets against published packages
+        run: ./tests/run.sh

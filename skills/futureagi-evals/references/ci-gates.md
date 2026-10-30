@@ -1,0 +1,58 @@
+---
+name: futureagi-ci-gates
+description: Fail a pull request or release on eval results - local pytest gates with evaluate(), platform-tracked pipeline runs, and agent-learn release gates.
+---
+
+# CI gates
+
+Future AGI never triggers your pipeline. Your CI calls the SDK. Put evals in their **own environment** with `pip install agent-learning-kit`, and store `FI_API_KEY` and `FI_SECRET_KEY` as CI secrets. Docs: https://docs.futureagi.com/docs/evaluation/guides/cicd (ignore its `ai-evaluation` install line).
+
+## Choose the gate
+
+| Need | Use |
+| --- | --- |
+| Fast, deterministic, free checks on every PR | Local metrics through `evaluate()` in pytest |
+| Model-graded checks with history across versions in the platform | `Evaluator.evaluate_pipeline` and `get_pipeline_results` |
+| Agent behavior (multi-turn, tools, red-team) as a release check | `agent-learn` suites and manifests with JUnit or SARIF output |
+
+## 1. pytest with `evaluate()`
+
+The pattern: load a frozen dataset file, run the app (or recorded outputs) per row, score each row, and assert on the aggregate with an explicit threshold. Fail on errored rows too.
+
+```python
+from fi.evals import evaluate
+
+def test_answers_are_grounded(rows):          # rows: fixture loading a frozen JSONL
+    results = [evaluate("faithfulness", output=r["output"], context=r["context"]) for r in rows]
+    errored = [r for r in results if r.status != "completed"]
+    assert not errored, f"{len(errored)} eval errors, first: {errored[0].error}"
+    rate = sum(r.passed for r in results) / len(results)
+    assert rate >= 0.90, f"faithfulness pass rate {rate:.0%} < 90%"
+```
+
+- Use thresholds taken from the current baseline (for example, baseline minus an agreed tolerance), not aspirational ones.
+- Print the failing rows' reasons in the assertion message so the PR author can act without rerunning.
+- Keep Turing and LLM-judge checks in a separate, clearly named job, because they cost money and are slower.
+
+## 2. Platform-tracked pipeline runs
+
+`Evaluator().evaluate_pipeline(project_name=..., version=..., eval_data=[{"eval_template", "model_name", "inputs": {col: [values]}}])` submits a versioned run, and `get_pipeline_results(project_name=..., versions=[...])` reads it back for comparison. Poll until it's complete, then gate on the comparison and post the table as a PR comment. The docs page above has a full GitHub Actions example. Swap in `agent-learning-kit` where it says `ai-evaluation`.
+
+## 3. `agent-learn` release gates
+
+ALK runs suites, simulations and red-team manifests locally, and emits `--junit`, `--sarif` or `--markdown` for CI annotations:
+
+- `agent-learn init --preset ci` scaffolds a CI preset.
+- `agent-learn eval <suite.json>` runs an eval suite.
+- `agent-learn run <manifest.json>` runs a simulation manifest (`--no-eval` to skip scoring).
+- `agent-learn redteam <manifest.json>` runs a red-team pass.
+- `agent-learn compare` and `agent-learn baseline` compare against a stored baseline.
+- `agent-learn doctor` checks the local setup (it runs offline).
+
+Run `agent-learn <command> --help` for flags. Manifests list `required_env`; in CI, set real provider keys only for the agents that need them.
+
+## Gate design
+
+- **Gate on regressions, not absolutes.** "No metric drops more than X from main" survives model drift better than "score ≥ 0.9".
+- **Block on guardrail metrics** (safety, PII, format), and **warn** on quality metrics whose judges aren't calibrated yet.
+- **Make flaky gates visible.** If a judge-based gate flips on reruns, measure its variance and widen the tolerance, or move it to a nightly job. Don't let people learn to ignore it.

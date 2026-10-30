@@ -1,0 +1,70 @@
+---
+name: futureagi-platform
+description: Shared Future AGI mechanics for every skill in this repo - credentials, the three access planes (MCP, SDK, REST), current packages, docs access, and self-hosted targets.
+---
+
+# Future AGI platform mechanics
+
+This file is identical in every skill (synced from `shared/platform.md`). Product behavior changes, so re-check anything here against the installed package or the live docs before relying on it.
+
+## Credentials and targets
+
+| Variable | Purpose | Default |
+| --- | --- | --- |
+| `FI_API_KEY` | API key, from https://app.futureagi.com/dashboard/keys | none |
+| `FI_SECRET_KEY` | Secret key, from the same page | none |
+| `FI_BASE_URL` | API origin; set it only for self-hosted instances | `https://api.futureagi.com` |
+
+- Every SDK reads these from the environment. Load `.env` **before** importing or initializing Future AGI code.
+- The REST API takes `X-Api-Key` and `X-Secret-Key` headers. The published OpenAPI file says bearer auth, but the API and every SDK use the two headers.
+- Hosts: app `https://app.futureagi.com`, API `https://api.futureagi.com`, gateway `https://gateway.futureagi.com`, docs `https://docs.futureagi.com`.
+- If keys are missing, ask the user to add them to their shell or `.env` and say where to find them. If they don't have an account, sign-up is at https://app.futureagi.com.
+
+## Three ways in, in order of preference
+
+1. **MCP server**: `https://api.futureagi.com/mcp` (streamable HTTP, OAuth with dynamic client registration, so no API key is needed). OAuth starts on the first tool call; until then clients show it as needing authentication. It has about 107 tools in 14 groups: `context`, `observability`, `error_feed`, `evaluations`, `datasets`, `experiments`, `annotations`, `prompts`, `agents`, `simulation`, `optimization`, `gateway`, `dashboards` and `usage`. Each group is a separate OAuth scope and can be switched off, so a missing tool usually means a missing scope, not a missing feature. Call `whoami` first. Read each tool's input schema before calling it, because the server is the source of truth. Don't confuse it with `https://gateway.futureagi.com/mcp`, which is the gateway's MCP proxy for *your* tools.
+2. **SDKs**: see the package map below.
+3. **REST API**: `https://api.futureagi.com`, documented at https://docs.futureagi.com/docs/api. A partial OpenAPI spec is at https://docs.futureagi.com/openapi.json.
+
+MCP mechanics that trip agents up:
+
+- `filters`, `sort_params` and `attribute_keys` on trace, span and session tools are **JSON-encoded strings**, not objects.
+- `page_number` is zero-based. Pass either `cursor` or `page_number`, never both. A 422 with `page_depth_exceeded` means you should narrow the time window rather than page deeper.
+- `total_rows` can be a lower bound. Pass `allow_sampled: false` when you need an exact count.
+- `sampling_rate` on `create_eval_task` is a percentage from 1 to 100, not a fraction.
+- `get_error_cluster_overview` responses can exceed the MCP size limit. Start with `rep_limit: 3`.
+- Tools marked `openWorldHint` (for example `run_dataset_evals`, `run_simulation`, `test_evaluation`, `run_prompt`) spend credits or call providers.
+
+## Packages (verified October 2026)
+
+| Need | Install | Import |
+| --- | --- | --- |
+| Tracing core (Python) | `fi-instrumentation-otel` | `fi_instrumentation` |
+| Framework auto-instrumentation | `traceAI-<framework>` (e.g. `traceAI-openai`) | `traceai_<framework>` |
+| Evals, Protect, simulate, optimize, red-team | `agent-learning-kit` (CLI `agent-learn`) | `fi.evals`, `fi.opt`, `fi.simulate`, `fi.alk` |
+| Prompts, datasets, knowledge bases, annotation queues | `futureagi` | `fi.prompt`, `fi.datasets`, `fi.kb`, `fi.queues`, `fi.annotations` |
+| Gateway client | `agentcc` | `agentcc` |
+
+- **Retired**: `ai-evaluation`, `agent-opt` and `agent-simulate` were folded into `agent-learning-kit` under the same import names. Never install them.
+- **Conflict**: `futureagi` and `agent-learning-kit` both write `fi/__init__.py`, `fi/api/` and `fi/utils/`. If `agent-learning-kit` lands last, `import fi.prompt`, `fi.datasets` and `fi.client` fail with `ImportError` (`TemplateAlreadyExists`, `MAX_RAW_DATA_CHARACTERS`). If `futureagi` lands last, eval-template management, composite evals and ground-truth calls in `fi.evals` fail with a missing `Routes` attribute. Use separate environments. If one process truly needs both, install `agent-learning-kit` first and `futureagi` second, then avoid the `fi.evals` template-management APIs and do that work over MCP.
+- Confirm what's installed with `pip show <dist>` and an import before writing code. If the installed package and the docs disagree, the installed package wins.
+
+## Reading the docs
+
+- Index: `https://docs.futureagi.com/llms.txt` lists about 800 pages by section. Find the page there first.
+- Full dump: `https://docs.futureagi.com/llms-full.txt` is about 5 MB. Download it once and grep it; never load the whole file into context.
+- Clean page source: pages serve HTML only (no `.md` variant). For the MDX source, fetch `https://raw.githubusercontent.com/future-agi/docs/main/src/pages/docs/<path>.mdx`, where `<path>` is the URL path after `/docs/`. Use `<path>/index.mdx` for section roots.
+- Docs that pre-date the package consolidation still say `pip install ai-evaluation` / `agent-opt` / `agent-simulate`. The code samples under those lines usually still work after you swap in `agent-learning-kit`.
+
+## Self-hosted instances
+
+Future AGI is open source (Apache 2.0) and self-hostable: https://docs.futureagi.com/docs/self-hosting. A default install exposes the UI on `:3000`, the API on `:8000`, the OTLP collector on `:4318` (bound to localhost) and the gateway on `:8090`. Keys are created in the instance's own UI under **Keys**.
+
+- **Tracing** (traceAI, raw OTLP): send to the collector. The docs set `FI_BASE_URL=http://localhost:4318`; for other machines, put a reverse proxy in front of it and use the `FI_COLLECTOR_PUBLIC_URL` the UI shows.
+- **API clients** (evals, Protect, prompts, datasets, MCP at `<api>/mcp`): use the API origin, `http://localhost:8000` by default.
+- Both SDK families read `FI_BASE_URL`. When one process both traces and calls the API on a self-hosted instance, pass the URL explicitly to one side (for example `fi_base_url=` on API clients) instead of relying on the env var.
+- Some features are licensed, not open source, and need `EE_LICENSE_KEY`: Error Feed clustering, SSO/SAML, and the cluster RCA agent. Embedding-based evals and knowledge bases need the `ml` profile. Check https://docs.futureagi.com/docs/self-hosting/configuration/profiles before promising a feature.
+
+## Linking
+
+Link every object you create or cite. Use URLs from tool and API responses when they include them; otherwise give the app section (for example Observe at https://app.futureagi.com/dashboard/observe) plus the object's name and ID. Don't guess deep-link formats.

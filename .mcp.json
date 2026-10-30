@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "futureagi": {
+      "type": "http",
+      "url": "https://api.futureagi.com/mcp"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+name: Skill gave wrong or outdated guidance
+description: A Future AGI skill told the agent to do something that didn't work or isn't current.
+labels: [skill-bug]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: Skill and file
+      placeholder: futureagi-tracing/references/python.md
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: What were you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What the skill said versus what actually happened
+      description: Include exact error text. Remove secrets and customer data.
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Package versions
+      placeholder: agent-learning-kit 0.3.4, fi-instrumentation-otel 1.1.0, ...
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested fix

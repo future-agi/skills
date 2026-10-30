@@ -1,0 +1,37 @@
+{"prompt": "What is Future AGI and which parts of it should we use for our support agent?", "expect": "futureagi"}
+{"prompt": "Connect the Future AGI MCP server to Claude Code", "expect": "futureagi"}
+{"prompt": "How do I self-host futureagi on Kubernetes?", "expect": "futureagi"}
+{"prompt": "Set up Future AGI in this repo", "expect": "futureagi"}
+{"prompt": "Add Future AGI tracing to our FastAPI app that uses the OpenAI SDK", "expect": "futureagi-tracing"}
+{"prompt": "Instrument this LangGraph agent with traceAI and include session ids", "expect": "futureagi-tracing"}
+{"prompt": "Traces aren't showing up in Future AGI Observe, can you fix it?", "expect": "futureagi-tracing"}
+{"prompt": "I want to see my Claude Code sessions in futureagi", "expect": "futureagi-tracing"}
+{"prompt": "Mask PII in the spans we send to Future AGI", "expect": "futureagi-tracing"}
+{"prompt": "Set up evals for our RAG chatbot with Future AGI", "expect": "futureagi-evals"}
+{"prompt": "Use fi.evals evaluate() to check groundedness of these answers", "expect": "futureagi-evals"}
+{"prompt": "Run an online eval on production traces for refund policy adherence", "expect": "futureagi-evals"}
+{"prompt": "Our LLM judge disagrees with the team's labels, calibrate it using annotation queues", "expect": "futureagi-evals"}
+{"prompt": "Fail the PR if the Future AGI eval pass rate drops", "expect": "futureagi-evals"}
+{"prompt": "Compare prompt v7 and v8 on our dataset as an experiment in futureagi", "expect": "futureagi-evals"}
+{"prompt": "Why is our agent failing in production? We use Future AGI", "expect": "futureagi-investigate"}
+{"prompt": "Look at the Future AGI error feed and tell me what to fix first", "expect": "futureagi-investigate"}
+{"prompt": "Users say the bot got worse since Tuesday, dig into the traces", "expect": "futureagi-investigate"}
+{"prompt": "Which customers are driving our LLM cost spike? Check futureagi", "expect": "futureagi-investigate"}
+{"prompt": "Turn our production failures into a regression dataset and fix the prompt, using Future AGI", "expect": "futureagi-agent-improvement"}
+{"prompt": "Set up an eval-driven improvement loop for our agent with Future AGI", "expect": "futureagi-agent-improvement"}
+{"prompt": "Optimize this system prompt with GEPA against our Future AGI dataset", "expect": "futureagi-agent-improvement"}
+{"prompt": "Run simulated customers against our voice agent on Vapi with Future AGI", "expect": "futureagi-simulate"}
+{"prompt": "Red-team our tool-calling agent with agent-learn", "expect": "futureagi-simulate"}
+{"prompt": "Write a TestRunner callback so Future AGI can simulate chats against our bot", "expect": "futureagi-simulate"}
+{"prompt": "Move all hardcoded prompts in this repo into Future AGI prompt management", "expect": "futureagi-prompts"}
+{"prompt": "Fetch the Production label of our support-agent prompt from Future AGI at runtime", "expect": "futureagi-prompts"}
+{"prompt": "Roll back the futureagi prompt to the previous version", "expect": "futureagi-prompts"}
+{"prompt": "Route our OpenAI calls through Agent Command Center with an Anthropic fallback", "expect": "futureagi-gateway"}
+{"prompt": "Block prompt injection on user input with Future AGI Protect", "expect": "futureagi-gateway"}
+{"prompt": "Set a monthly budget and caching on the Future AGI gateway", "expect": "futureagi-gateway"}
+{"prompt": "We're on Langfuse, migrate us to Future AGI", "expect": "migrate-to-futureagi"}
+{"prompt": "Move our Braintrust datasets and scorers over to futureagi", "expect": "migrate-to-futureagi"}
+{"prompt": "Replace LangSmith with Future AGI without losing traces", "expect": "migrate-to-futureagi"}
+{"prompt": "Write a unit test for this date parsing function", "expect": null}
+{"prompt": "Add Langfuse tracing to this app", "expect": null}
+{"prompt": "Set up a Braintrust eval for our summarizer", "expect": null}
