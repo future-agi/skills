@@ -104,4 +104,23 @@ if spans:
     check("span kind key is gen_ai.span.kind", "gen_ai.span.kind" in attrs, sorted(attrs)[:12])
 OpenAIInstrumentor().uninstrument()
 
+# --- retrieval spans: document keys ------------------------------------------------
+from fi_instrumentation.instrumentation import get_retriever_attributes  # noqa: E402
+from opentelemetry.sdk.trace import TracerProvider as _TP  # noqa: E402
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor as _SSP  # noqa: E402
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter as _Mem  # noqa: E402
+
+_mem = _Mem(); _tp = _TP(); _tp.add_span_processor(_SSP(_mem))
+_tr = FITracer(_tp.get_tracer("retrieval-test"))
+with _tr.start_as_current_span("kb", fi_span_kind=FiSpanKindValues.RETRIEVER) as _s:
+    _s.set_attributes(get_retriever_attributes(documents=[{"content": "a", "id": "1", "score": 0.5}]))
+with _tr.start_as_current_span("kb-docstyle", fi_span_kind=FiSpanKindValues.RETRIEVER) as _s:
+    _s.set_attributes(get_retriever_attributes(documents=[{"document.content": "a"}]))
+_by = {sp.name: dict(sp.attributes or {}) for sp in _mem.get_finished_spans()}
+check("retriever keys content/id/score are recorded",
+      _by["kb"].get("retrieval.documents.0.document.content") == "a", sorted(_by["kb"]))
+check("docs-style document.content keys record nothing",
+      not any(k.startswith("retrieval.documents") for k in _by["kb-docstyle"]), sorted(_by["kb-docstyle"]))
+check("get_retriever_attributes is not exported at the top level", not hasattr(fi_inst, "get_retriever_attributes"))
+
 done()

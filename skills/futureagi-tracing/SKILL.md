@@ -55,6 +55,15 @@ Pick the instrumentor package or packages from the framework table, list the fil
 | PII or secrets in prompts | `TraceConfig(...)` or `FI_HIDE_*` / `FI_PII_REDACTION=true` | Keeps sensitive data out of traces |
 | Custom steps (routing, post-processing) | FITracer spans with a `fi_span_kind` | Shows which step failed |
 
+Then plan for the evals they will run, because an eval can only score what the trace recorded. Ask once, offering a guess from the code: "What should a good answer do?" (for example: stick to the retrieved articles, call the right tool, resolve the conversation). Add a row to the plan for each answer:
+
+| They want to check | The trace needs | How |
+| --- | --- | --- |
+| Answers stick to retrieved content (groundedness, context relevance) | The retrieved text on a `retriever` span | The framework instrumentor, or a FITracer retrieval span ([references/python.md](references/python.md)) |
+| Tool choice and arguments | `tool` spans with their input and output | The instrumentor, or `@tracer.tool` |
+| Whole conversations (resolution, coherence) | One real session ID on every turn | `using_session(session_id)` |
+| The task end to end | The user's request and the final answer on the root span | An `agent` or `chain` root span with `set_input` and `set_output` |
+
 Use real IDs, never placeholders like `"user_123"`. If the call site can't reach a real identity, ask what to use.
 
 ### 3. Implement
@@ -84,6 +93,7 @@ Instrumentation isn't done when the code compiles.
 | Model and tokens | Model name and token counts on `llm` spans (cost depends on them) |
 | Input and output | Readable user input and final output on the root or the relevant spans, not empty or raw argument dumps |
 | Session, user, metadata | Present on the spans, with real values |
+| Eval data | Every field the planned evals need holds content, for example the retrieved text on the `retriever` span |
 | Sensitive data | Masked where the plan said it would be |
 | Errors | A forced failure shows up as span status `ERROR` with the exception recorded |
 

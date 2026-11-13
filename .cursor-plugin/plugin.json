@@ -1,7 +1,7 @@
 {
   "name": "futureagi",
   "displayName": "Future AGI",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Skills and the Future AGI MCP server for tracing, evaluating, simulating, guarding and improving LLM apps and agents with Future AGI.",
   "author": {
     "name": "Future AGI"

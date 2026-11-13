@@ -84,6 +84,25 @@ with tracer.start_as_current_span("route-request", fi_span_kind=FiSpanKindValues
 - Decorators support plain and `async def` functions only. For generators, open the span inside the function body instead.
 - There's no `@tracer.llm`. Model calls should come from an instrumentor.
 
+### Retrieval spans
+
+When no instrumentor covers the retrieval step, record the documents yourself so retrieval evals have something to score:
+
+```python
+from fi_instrumentation.instrumentation import get_retriever_attributes
+
+with tracer.start_as_current_span("search-kb", fi_span_kind=FiSpanKindValues.RETRIEVER) as span:
+    span.set_input(query)
+    docs = search(query)
+    span.set_attributes(get_retriever_attributes(documents=[
+        {"content": d.text, "id": d.id, "score": d.score} for d in docs]))
+    span.set_output("\n\n".join(d.text for d in docs))
+```
+
+- Document keys are `content`, `id` and `score` (as of 1.3.2). Docs examples that pass `document.content` record no documents at all.
+- `get_retriever_attributes` is not exported from `fi_instrumentation` itself; import it from `fi_instrumentation.instrumentation`.
+- The joined text in `set_output` gives an eval one field that holds all the retrieved content.
+
 ## Masking
 
 Pass `TraceConfig(hide_inputs=..., hide_outputs=..., hide_input_messages=..., hide_output_messages=..., hide_input_images=..., hide_input_text=..., hide_output_text=..., hide_embedding_vectors=..., hide_llm_invocation_parameters=..., base64_image_max_length=..., pii_redaction=...)` to each instrumentor: `Instrumentor().instrument(tracer_provider=tp, config=cfg)`. Or set `FI_HIDE_*` and `FI_PII_REDACTION=true` (only the strings `"true"` and `"false"` are parsed). Hidden values become `__REDACTED__`. Check the result in a real trace.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 (unreleased)
+
+- `futureagi-tracing`: plan spans from the evals the user will run (ask what a good answer does; retrieval, tool, session and root-span rows) and audit that eval data is present. Python retrieval spans with `get_retriever_attributes` (keys `content`, `id`, `score`; checked on `fi-instrumentation-otel` 1.3.2).
+- `futureagi-evals`: online evals list the mappable fields first and map each input to one field.
+- `futureagi-tracing`, `migrate-to-futureagi`: with a second OTLP exporter, pass Future AGI keys to its own exporter, not `OTEL_EXPORTER_OTLP_*HEADERS`.
+- Tests: retrieval document keys; OTLP header isolation.
+
 ## 0.1.0 (2026-10-30)
 
 First release.

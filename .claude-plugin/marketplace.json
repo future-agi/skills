@@ -12,7 +12,7 @@
       "name": "futureagi",
       "source": "./",
       "description": "Skills and the Future AGI MCP server for tracing, evaluating, simulating, guarding and improving LLM apps and agents.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "category": "development"
     }
   ]

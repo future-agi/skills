@@ -31,6 +31,14 @@ OTEL_RESOURCE_ATTRIBUTES="project_name=support-bot-prod,project_type=observe"
 
 If the app already has an OpenTelemetry pipeline (Datadog, Honeycomb, Grafana), add Future AGI as a **second exporter**, either a span processor or an OTel Collector pipeline. Don't install a competing tracer provider.
 
+With a second exporter, don't put the Future AGI keys in `OTEL_EXPORTER_OTLP_HEADERS` or `OTEL_EXPORTER_OTLP_TRACES_HEADERS`: every OTLP exporter in the process reads them, so the other vendor receives the Future AGI keys too (checked with `opentelemetry-exporter-otlp-proto-http` 1.45.2). Pass them to the Future AGI exporter only, and add `project_name` and `project_type` to the provider's `Resource`:
+
+```python
+provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(
+    endpoint="https://api.futureagi.com/tracer/v1/traces",
+    headers={"X-Api-Key": os.environ["FI_API_KEY"], "X-Secret-Key": os.environ["FI_SECRET_KEY"]})))
+```
+
 ## Existing LLM instrumentation
 
 | Already using | Path | Docs |

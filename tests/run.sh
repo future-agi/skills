@@ -26,5 +26,6 @@ run_suite() {  # name, test file, packages...
 run_suite alk test_alk.py agent-learning-kit
 run_suite sdk test_sdk_and_tracing.py futureagi fi-instrumentation-otel traceAI-openai openai httpx
 run_suite conflict test_namespace_conflict.py agent-learning-kit futureagi
+run_suite otlp test_otlp_headers.py opentelemetry-sdk opentelemetry-exporter-otlp-proto-http
 
 exit $status

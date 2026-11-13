@@ -40,7 +40,7 @@ Write the scope as a checklist with the supported path per item (from [reference
 New data is the most valuable data, so move it first.
 
 1. Instrument with traceAI (the `futureagi-tracing` skill). Where the old platform speaks OTLP (LangSmith OTel mode, OpenLLMetry, OpenInference), you can point its exporter at Future AGI as a bridge, then replace it with traceAI instrumentors for full fidelity.
-2. **Dual-write during the parallel run** where you can: keep the old exporter and add Future AGI. For Langfuse, the platform's import connection keeps syncing new Langfuse traces until you switch the SDK.
+2. **Dual-write during the parallel run** where you can: keep the old exporter and add Future AGI, with the Future AGI keys passed to its own exporter, never through `OTEL_EXPORTER_OTLP_*HEADERS` (the old exporter would send them to the old vendor). For Langfuse, the platform's import connection keeps syncing new Langfuse traces until you switch the SDK.
 3. Map the old platform's attributes onto Future AGI's: session, user, tags, metadata and prompt version. Dashboards and evals filter on these, so keep the **same names and values** the team already uses.
 4. Verify with the tracing skill's audit loop. Compare a day of request counts between the two platforms; they should match within sampling.
 
