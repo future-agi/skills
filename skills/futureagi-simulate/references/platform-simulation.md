@@ -20,18 +20,18 @@ Docs hub: https://docs.futureagi.com/docs/simulation. Concepts: https://docs.fut
 
 ## Flow over MCP
 
-Read each tool's schema on the live server before calling it; the descriptions carry the exact request bodies. These tools replace the older scenario and run-test tools (`create_scenario`, `create_simulation_test`, `run_simulation` and the rest). If the server still lists those, it predates this flow.
+Read each tool's schema on the live server before calling it; the descriptions carry the exact request bodies. These tools replace the older scenario and run-test tools. If the server has no `preflight_environment_build`, it predates this flow.
 
 1. Get the agent ready.
-   - Platform agent: go straight to step 2. The build creates the agent and its first version. An agent registered with `create_agent` can't be built into an environment.
-   - Code agent: `scan_agent_source`, poll `get_agent_scan`, then `connect_agent` with the subfolder and entry the scan found. Poll `get_agent_version` until its check passes, show the user what `get_agent_reading` found, and confirm it with `confirm_agent_found_check`. Make every later change with `change_agent_version`.
+   - Platform agent: first check `list_agents` and `list_harness_environments` (with `agent_definition_id`). If the agent already has a `completed` environment, go to step 4. Otherwise go to step 2. The build creates the agent and its first version, or, for a Vapi or Retell assistant built before, adds a version to the agent it already made. A LiveKit or phone body also needs `target_system_prompt`: use the agent's `description` or ask the user. An agent registered with `create_agent` can't be built into an environment.
+   - Code agent: `scan_agent_source`, poll `get_agent_scan`, then `connect_agent` with the subfolder and entry the scan found, and `env_values` for the secrets among the scan's `env_names` that the agent needs to answer (its model key, for example). Poll `get_agent_version` until its check passes. If it fails with a retryable `check_failure`, call `retry_agent_version` and poll again; otherwise fix what it names. Then show the user what `get_agent_reading` found, and confirm it with `confirm_agent_found_check`. Make every later change with `change_agent_version`.
 2. Check, then build. The build costs credits, so get approval.
-   - Platform agent: `preflight_environment_build` with the platform body. Provider keys go in `credential_values`, which are write-only. Build only when `ready_to_submit` is true, by sending the same body to `create_environment_build`.
+   - Platform agent: `preflight_environment_build` with the platform body. Provider keys go in `credential_values`, which are write-only. A failed check is not always the body's fault: when its `detail` says to retry Preflight, or the agent did not join the test room yet, preflight again before changing the body. Build only when `ready_to_submit` is true, by sending the same body to `create_environment_build` (a LiveKit agent reached by phone sends its LiveKit keys to the preflight only).
    - Code agent: `get_build_preflight` for the version. Build only when `ok` is true, with the version body on `create_environment_build`.
    - Send a fresh UUID as the `Idempotency-Key`, and reuse it only to retry the same build.
-3. Poll `get_environment_build` until the build finishes, then read `get_harness_environment` and `list_harness_scenarios`. Review the scenarios with the user. Change them with `amend_environment_scenarios`, then `review_environment_drafts`, `validate_environment_drafts` and `save_environment_drafts`.
+3. Poll `get_environment_build` until the build finishes. If `status.failure` is set, tell the user its `person_message`; when its `retryable` is true, build again with a fresh `Idempotency-Key` (the old key returns the failed build). Then read `get_harness_environment` and `list_harness_scenarios`. Review the scenarios with the user. Change them with `amend_environment_scenarios`, then `review_environment_drafts`, `validate_environment_drafts` and `save_environment_drafts`.
 4. Run, after approval: `get_environment_run_plan`, then `run_environment` with a fresh `idempotency_key`. Omit `scenario_ids` to run the whole suite.
-5. Poll `list_run_calls` until the run finishes, open failed calls with `get_call_execution`, then read `get_run_analytics`. `list_environment_runs` and `compare_environment_runs` cover earlier runs.
+5. Poll `list_run_calls` with the run's `test_execution_id` (from `run_environment`) until the run finishes, open failed calls with `get_call_execution`, then read `get_run_analytics` with the same ID. For earlier runs, `list_environment_runs` takes `run_test_id`, which is `overview.run.run_test_id` from `get_harness_environment`, not the environment ID. `compare_environment_runs` compares two runs.
 
 ## Chat agents through the SDK
 
