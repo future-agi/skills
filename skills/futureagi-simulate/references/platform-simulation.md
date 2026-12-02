@@ -1,6 +1,6 @@
 ---
 name: futureagi-platform-simulation
-description: Run simulations on the Future AGI platform over MCP or the SDK - agent definitions and versions, scenarios, personas, run tests, executions and analytics, for chat and voice agents.
+description: Run simulations on the Future AGI platform over MCP or the SDK - agents and their versions, test environments and their scenarios, runs, calls and analytics, for chat and voice agents.
 ---
 
 # Platform simulation
@@ -11,26 +11,27 @@ Docs hub: https://docs.futureagi.com/docs/simulation. Concepts: https://docs.fut
 
 | Object | What it is | MCP |
 | --- | --- | --- |
-| Agent definition | The agent under test. `agent_type` is `voice` or `text` | `list_agents`, `get_agent`, `create_agent` (creates the first active version), `update_agent` |
-| Agent version | A frozen snapshot. Exactly one is active, and edits don't create one | `create_agent_version` |
-| Persona | A simulated user. There are 18 built-ins plus custom ones; they're typed voice or chat | None for creating personas. Attach them through `create_scenario.personas` or `add_persona_automatically` |
-| Scenario | A flow plus rows. Each row (persona + situation + expected outcome) is one conversation. `kind` is `dataset` (default), `script` or `graph` | `list_scenarios`, `get_scenario`, `create_scenario`, `update_scenario` |
-| Run test | Agent version + scenarios + evals. Creating one doesn't execute it | `list_simulation_tests`, `get_simulation_test`, `create_simulation_test` |
-| Test execution | One attempt at a run test. It fans out into one call per scenario row | `run_simulation`, `list_test_executions`, `get_test_execution`, `get_test_execution_analytics` |
+| Agent | The agent under test: a platform agent (Vapi, Retell, LiveKit, or one reached by phone) or a code agent (a GitHub repository or an uploaded folder) | `list_agents`, `get_agent`, `scan_agent_source`, `connect_agent`, `create_agent` (registers only) |
+| Agent version | A checked snapshot of the agent. Every change makes one through the version engine | `change_agent_version`, `list_agent_versions`, `get_agent_version`, `set_production_version` |
+| Environment | A built test world for one agent: actors, scenarios and a suite, each versioned | `preflight_environment_build`, `get_build_preflight`, `create_environment_build`, `get_environment_build`, `get_harness_environment` |
+| Scenario | One situation in an environment, with personas and an expected outcome | `list_harness_scenarios`, `amend_environment_scenarios`, the `*_environment_drafts` tools |
+| Run | One run of an environment's scenarios. It fans out into one call per scenario and trial | `get_environment_run_plan`, `run_environment`, `list_environment_runs`, `list_test_executions` |
+| Call | One conversation of a run, with transcript, tool calls and checks | `list_run_calls`, `get_call_execution`, `get_run_analytics` |
 
 ## Flow over MCP
 
-1. Find or create the agent with `list_agents` or `create_agent` (`agent_name`, `agent_type`, `commit_message`, plus connection fields).
-   - Voice: `provider`, `assistant_id`, `api_key`, `contact_number`, or the `livekit_*` / `websocket_*` fields.
-   - Chat: the agent is answered by your code, so it needs only a name and type.
-2. Create the scenario with `create_scenario` (`name`, `agent_definition_id`, `personas` or `add_persona_automatically`, `no_of_rows` from 10 to 20,000, default 20, and up to 10 `custom_columns`). Generation is **asynchronous**, may cost credits and needs a plan entitlement. Poll `get_scenario` until the rows exist, then review them with the user.
-3. Create the run test with `create_simulation_test` (`name`, `agent_definition_id`, `scenario_ids`, optional `agent_version`, `eval_config_ids` or `evaluations_config[]` where each needs a `template_id`, and `enable_tool_evaluation`).
-4. Execute it (this costs credits, so get approval):
-   - Voice: `run_simulation` with `run_test_id` (omit `scenario_ids` to run every scenario). It returns an `execution_id`.
-   - Chat: run `TestRunner` from the user's code (below). Calling `run_simulation` on a chat run test isn't a documented path, so don't rely on it.
-5. Poll `get_test_execution` (statuses go pending → running → evaluating → completed, failed or cancelled). Read per-call transcripts and scores with `limit` up to 100 per page, then call `get_test_execution_analytics`.
+Read each tool's schema on the live server before calling it; the descriptions carry the exact request bodies. These tools replace the older scenario and run-test tools (`create_scenario`, `create_simulation_test`, `run_simulation` and the rest). If the server still lists those, it predates this flow.
 
-`filters`, `row_groups` and `group_keys` on `get_test_execution` are JSON strings (default `"[]"`).
+1. Get the agent ready.
+   - Platform agent: go straight to step 2. The build creates the agent and its first version. An agent registered with `create_agent` can't be built into an environment.
+   - Code agent: `scan_agent_source`, poll `get_agent_scan`, then `connect_agent` with the subfolder and entry the scan found. Poll `get_agent_version` until its check passes, show the user what `get_agent_reading` found, and confirm it with `confirm_agent_found_check`. Make every later change with `change_agent_version`.
+2. Check, then build. The build costs credits, so get approval.
+   - Platform agent: `preflight_environment_build` with the platform body. Provider keys go in `credential_values`, which are write-only. Build only when `ready_to_submit` is true, by sending the same body to `create_environment_build`.
+   - Code agent: `get_build_preflight` for the version. Build only when `ok` is true, with the version body on `create_environment_build`.
+   - Send a fresh UUID as the `Idempotency-Key`, and reuse it only to retry the same build.
+3. Poll `get_environment_build` until the build finishes, then read `get_harness_environment` and `list_harness_scenarios`. Review the scenarios with the user. Change them with `amend_environment_scenarios`, then `review_environment_drafts`, `validate_environment_drafts` and `save_environment_drafts`.
+4. Run, after approval: `get_environment_run_plan`, then `run_environment` with a fresh `idempotency_key`. Omit `scenario_ids` to run the whole suite.
+5. Poll `list_run_calls` until the run finishes, open failed calls with `get_call_execution`, then read `get_run_analytics`. `list_environment_runs` and `compare_environment_runs` cover earlier runs.
 
 ## Chat agents through the SDK
 
