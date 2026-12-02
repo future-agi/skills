@@ -4,6 +4,7 @@
 
 - `futureagi-simulate`: the platform flow over MCP uses the versioned agent and environment tools. Platform agents build directly with `preflight_environment_build` and `create_environment_build`; code agents go through `scan_agent_source`, `connect_agent`, `change_agent_version` and `get_build_preflight`; runs use `run_environment`, `list_run_calls` and `get_run_analytics`. The retired scenario, run-test and execution tools are gone from every skill.
 - `futureagi-simulate`: the flow reuses an agent's built environment, sends `env_values` when connecting a code agent, retries failed checks and builds, and reads runs by `test_execution_id` and `run_test_id`.
+- The MCP server note says about 218 tools in 16 groups, adding `skills` and `epoch`.
 
 ## 0.1.0 (2026-10-30)
 

@@ -26,7 +26,7 @@ Editing global client config changes the user's setup, so show the exact change 
 
 1. Call `whoami` and check that the org and workspace are the ones the user expects. Use `list_workspaces` if they have several.
 2. Call `list_projects` to confirm data access.
-3. If a tool you need is missing, its group probably wasn't granted. There are 14 groups (`context`, `observability`, `error_feed`, `evaluations`, `datasets`, `experiments`, `annotations`, `prompts`, `agents`, `simulation`, `optimization`, `gateway`, `dashboards`, `usage`), each a separate OAuth scope. Re-authenticate and grant it, or ask an org admin.
+3. If a tool you need is missing, its group probably wasn't granted. There are 16 groups (`context`, `observability`, `error_feed`, `evaluations`, `datasets`, `experiments`, `annotations`, `prompts`, `skills`, `agents`, `simulation`, `epoch`, `optimization`, `gateway`, `dashboards`, `usage`), each a separate OAuth scope. Re-authenticate and grant it, or ask an org admin.
 4. An org Owner or Admin can revoke access under Settings → MCP Server.
 
 ## Using it well
