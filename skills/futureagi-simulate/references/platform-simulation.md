@@ -49,6 +49,7 @@ asyncio.run(TestRunner().run_test(run_test_name="support-agent-chat",   # exact 
                                   agent_callback=agent_callback, concurrency=5))
 ```
 
+- `run_test_name` is the exact name of a chat run test that already exists, made in the dashboard; the SDK code on its page shows the name. Each `run_test()` call starts a new run (test execution) of it and prints the run's ID, which is the `test_execution_id` for `list_run_calls` and `get_run_analytics`; `list_test_executions` also lists the run with its `run_test_name`.
 - Return an `AgentResponse(content=..., tool_calls=[...], tool_responses=[...])` when the turn used tools, so tool-call evals have data.
 - Keep conversation state keyed on `input.thread_id`. The callback is called once per turn.
 - Conversations end at the scenario's end condition, or after 50 turns.
