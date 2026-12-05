@@ -67,4 +67,4 @@ asyncio.run(TestRunner().run_test(run_test_name="support-agent-chat",   # exact 
 - Start with the analytics: completion counts (calls connected, or chats completed), system metrics, then the average per eval.
 - Then open the failed calls. Transcripts and recordings (voice) are per call.
 - Tool-call results appear only when `enable_tool_evaluation` is on: https://docs.futureagi.com/docs/simulation/guides/evaluate-tool-calls
-- "Fix my agent" suggests fixes from failed calls: https://docs.futureagi.com/docs/simulation/guides/fix-my-agent. Treat its suggestions as hypotheses and re-run to confirm.
+- "Fix my agent" suggests fixes from failed calls: https://docs.futureagi.com/docs/environments/guides/run-epoch. Treat its suggestions as hypotheses and re-run to confirm.
