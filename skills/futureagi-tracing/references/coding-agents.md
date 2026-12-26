@@ -25,5 +25,5 @@ Codex has no documented path yet. If it supports OpenTelemetry export, the gener
 - The docs pages pin the versions they were tested on (for example Cursor 3.24.18 on macOS, Copilot CLI 1.0.98, Goose 1.54.0). Newer releases usually work, but check that a trace arrives.
 - Claude Code's direct mode, without the collector, loses span types, token counts and PII scrubbing, so prefer the collector.
 - The Claude Code cost estimate is too high, because cached tokens are priced at the full rate.
-- hook-to-otlp needs Python 3.9 or later and a POSIX shell. For debugging, use `FI_HOOK_LOG_FILE` and `FI_HOOK_DUMP_FILE`, or `FI_HOOK_DISABLED=1` to turn it off. Reference: https://docs.futureagi.com/docs/integrations/coding-agents/hook-to-otlp
+- hook-to-otlp needs Python 3.9 or later and a POSIX shell. For debugging, use `FI_HOOK_LOG_FILE` and `FI_HOOK_DUMP_FILE`, or `FI_HOOK_DISABLED=1` to turn it off. Reference: https://docs.futureagi.com/docs/integrations/coding-agents
 - Editing `~/.claude/settings.json` or shell profiles changes the user's global setup. Show the exact diff and get approval first.

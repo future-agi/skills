@@ -33,8 +33,8 @@ A simulation plays scripted or generated users (personas in scenarios) against t
 | A chat agent the team wants to test, compare across versions, and share in the dashboard | Platform chat simulation. Your code answers through `TestRunner` |
 | A fast local loop, CI, no platform account, or code you can't expose | Local simulation with `agent-learn` / `fi.alk.simulate` |
 | Security or abuse testing (prompt injection, tool misuse, data exfiltration) | `agent-learn redteam` locally, then platform scenarios for the cases you find |
-| A failing production conversation you want to re-run against a fix | Replay: https://docs.futureagi.com/docs/simulation/guides/replay-chat |
-| Only a prompt, no agent code yet | Prompt simulation from the Prompt Workbench: https://docs.futureagi.com/docs/simulation/guides/prompt-simulation |
+| A failing production conversation you want to re-run against a fix | Replay: https://docs.futureagi.com/docs/environments/guides/import-evidence |
+| Only a prompt, no agent code yet | Prompt simulation from the Prompt Workbench: https://docs.futureagi.com/docs/environments/guides/run-a-simulation |
 
 ## Workflow
 
