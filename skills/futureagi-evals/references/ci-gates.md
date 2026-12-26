@@ -30,7 +30,7 @@ def test_replies_match_schema(rows, reply_schema):   # rows: fixture loading a f
     assert rate >= 0.98, f"schema pass rate {rate:.0%} < 98%"
 ```
 
-Check the metric's input names with `get_registry().create(name, {}).input_model.model_fields` before you write the gate. A misnamed input scores 0.0 with "Input validation failed" rather than raising an error.
+Check the metric's input names with `get_registry().create(name, {}).input_model.model_fields` before you write the gate. A misnamed input raises no error: from 0.3.9 its result has `status="failed"` and no score, and up to 0.3.8 it scores 0.0 with "Input validation failed" as the reason. The `broken` line above catches both.
 
 - Use thresholds taken from the current baseline (for example, baseline minus an agreed tolerance), not aspirational ones.
 - Print the failing rows' reasons in the assertion message so the PR author can act without rerunning.

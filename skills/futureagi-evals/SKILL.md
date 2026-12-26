@@ -99,7 +99,7 @@ evaluate(prompt="Score 0-1: does the reply resolve the user's question?",
 - It returns `EvalResult(eval_name, score, passed, reason, latency_ms, status, error, metadata)`. A list of names returns a `BatchResult`, which you can iterate or call `.get(name)` on.
 - `passed` defaults to `score >= 0.5`. Set your own threshold for gating and say what it is.
 - Input names are mapped for you (`output` to response, `context` to contexts, `input` or `query` to query, `expected_output` to reference), but each metric needs particular inputs. For example, `groundedness` needs `input` as well as `context`, and the agent metrics (`task_completion`, `trajectory_score`, ...) need a `trajectory`.
-- **A missing input doesn't fail.** It returns `status="completed"`, `score=0.0` and a `reason` that starts with `Input validation failed`. Check for that before you trust any zero. A real failure gives `status="failed"` with an `error`.
+- **A missing input depends on the version.** From `agent-learning-kit` 0.3.9 it gives `status="failed"`, `score=None` and an `error` that starts with `Input validation failed`. Up to 0.3.8 it returned `status="completed"`, `score=0.0` and only the `reason` started with `Input validation failed`: on those versions check the `reason` before you trust any zero.
 - Don't mix local and Turing metrics in one batch call. Pass `model=` and the local ones come back with no score.
 - To verify code without credentials, run a local metric first, then switch the engine. Always include one known-bad example, so you can see the metric actually fail.
 
@@ -114,6 +114,6 @@ evaluate(prompt="Score 0-1: does the reply resolve the user's question?",
 | Turing results with `score=None` in a mixed batch | Split local and cloud metrics into separate calls |
 | Local `faithfulness`, `hallucination_score`, `factual_consistency`, `contradiction_detection` or `claim_support` without the `[nli]` extra | They silently fall back to lexical heuristics, which passed "Paris is the capital of Germany" against a context saying Paris is France's capital. Install `agent-learning-kit[nli]`, or use a Turing template |
 | `embedding_similarity` raising `ImportError` | It needs `agent-learning-kit[embeddings]` (sentence-transformers) |
-| Trusting `score=0.0` | Check `reason` for `Input validation failed` (a missing required input) |
+| Trusting `score=0.0` | On 0.3.8 or older, check `reason` for `Input validation failed` (a missing required input) |
 | Trusting an aggregate over errored rows | Check completed and errored counts first |
 | Renaming an evaluator between runs | Stable names are join keys; create a new name only for a new criterion |

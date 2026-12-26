@@ -29,7 +29,7 @@ If the matching skill is installed, follow it. If it isn't, use the docs links i
 | choose metrics, run evals, score datasets, compare variants, run online evals on traces, calibrate a judge, gate CI | `futureagi-evals` | https://docs.futureagi.com/docs/evaluation |
 | find out why production is failing, triage errors, analyze conversations or cost | `futureagi-investigate` | https://docs.futureagi.com/docs/error-feed |
 | fix recurring failures end to end, optimize a prompt against real data, run an eval-driven loop | `futureagi-agent-improvement` | https://docs.futureagi.com/docs/optimization |
-| test an agent with simulated users, voice test calls, red-teaming, replays | `futureagi-simulate` | https://docs.futureagi.com/docs/simulation |
+| test an agent with simulated users, voice test calls, red-teaming, replays | `futureagi-simulate` | https://docs.futureagi.com/docs/environments |
 | move prompts out of code, version and label prompts, fetch them at runtime, tune a prompt | `futureagi-prompts` | https://docs.futureagi.com/docs/prompt |
 | route LLM traffic through the gateway, fallbacks, caching, budgets, runtime guardrails, Protect | `futureagi-gateway` | https://docs.futureagi.com/docs/command-center |
 | switch from Langfuse, LangSmith, Braintrust, Arize, Raindrop or Helicone | `migrate-to-futureagi` | https://docs.futureagi.com/docs/get-started/migrate/langfuse |
