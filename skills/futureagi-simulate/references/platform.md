@@ -22,7 +22,7 @@ This file is identical in every skill (synced from `shared/platform.md`). Produc
 
 ## Three ways in, in order of preference
 
-1. **MCP server**: `https://api.futureagi.com/mcp` (streamable HTTP, OAuth with dynamic client registration, so no API key is needed). OAuth starts on the first tool call; until then clients show it as needing authentication. It has about 107 tools in 14 groups: `context`, `observability`, `error_feed`, `evaluations`, `datasets`, `experiments`, `annotations`, `prompts`, `agents`, `simulation`, `optimization`, `gateway`, `dashboards` and `usage`. Each group is a separate OAuth scope and can be switched off, so a missing tool usually means a missing scope, not a missing feature. Call `whoami` first. Read each tool's input schema before calling it, because the server is the source of truth. Don't confuse it with `https://gateway.futureagi.com/mcp`, which is the gateway's MCP proxy for *your* tools.
+1. **MCP server**: `https://api.futureagi.com/mcp` (streamable HTTP, OAuth with dynamic client registration, so no API key is needed). OAuth starts on the first tool call; until then clients show it as needing authentication. It has about 218 tools in 16 groups: `context`, `observability`, `error_feed`, `evaluations`, `datasets`, `experiments`, `annotations`, `prompts`, `skills`, `agents`, `simulation`, `epoch`, `optimization`, `gateway`, `dashboards` and `usage`. Each group is a separate OAuth scope and can be switched off, so a missing tool usually means a missing scope, not a missing feature. Call `whoami` first. Read each tool's input schema before calling it, because the server is the source of truth. Don't confuse it with `https://gateway.futureagi.com/mcp`, which is the gateway's MCP proxy for *your* tools.
 2. **SDKs**: see the package map below.
 3. **REST API**: `https://api.futureagi.com`, documented at https://docs.futureagi.com/docs/api. A partial OpenAPI spec is at https://docs.futureagi.com/openapi.json.
 
@@ -33,7 +33,7 @@ MCP mechanics that trip agents up:
 - `total_rows` can be a lower bound. Pass `allow_sampled: false` when you need an exact count.
 - `sampling_rate` on `create_eval_task` is a percentage from 1 to 100, not a fraction.
 - `get_error_cluster_overview` responses can exceed the MCP size limit. Start with `rep_limit: 3`.
-- Tools marked `openWorldHint` (for example `run_dataset_evals`, `run_simulation`, `test_evaluation`, `run_prompt`) spend credits or call providers.
+- Tools marked `openWorldHint` (for example `run_dataset_evals`, `run_environment`, `test_evaluation`, `run_prompt`) spend credits or call providers.
 
 ## Packages (verified October 2026)
 
