@@ -82,9 +82,9 @@ Close the loop the decision needs: a CI gate ([references/ci-gates.md](reference
 
 | You pass | Engine | Needs |
 | --- | --- | --- |
-| a metric name, no `model` | `local` (offline) | nothing |
+| a registered metric name, no `model` | `local` (in-process) | no credentials; some metrics need extras or assets, and `contains_valid_link` uses the network |
 | `model="turing_flash" \| "turing_small" \| "turing_large"` | `turing` (Future AGI cloud) | `FI_API_KEY`, `FI_SECRET_KEY` |
-| any other `model` (a LiteLLM string such as `gemini/gemini-2.5-flash`) | `llm` (judge) | that provider's key, e.g. `GEMINI_API_KEY` |
+| any other `model` (a LiteLLM string such as `gemini/gemini-2.5-flash`) | `llm` (judge) | an explicit `prompt=` rubric (a model with only a metric name fails) plus that provider's key, e.g. `GEMINI_API_KEY`. To have an LLM refine a supported local metric, use `augment=True` |
 | `prompt="...criteria..."` with `engine="llm"` | custom LLM judge | a provider key |
 
 ```python
@@ -100,7 +100,7 @@ evaluate(prompt="Score 0-1: does the reply resolve the user's question?",
 - `passed` defaults to `score >= 0.5`. Set your own threshold for gating and say what it is.
 - Input names are mapped for you (`output` to response, `context` to contexts, `input` or `query` to query, `expected_output` to reference), but each metric needs particular inputs. For example, `groundedness` needs `input` as well as `context`, and the agent metrics (`task_completion`, `trajectory_score`, ...) need a `trajectory`.
 - **A missing input doesn't fail.** It returns `status="completed"`, `score=0.0` and a `reason` that starts with `Input validation failed`. Check for that before you trust any zero. A real failure gives `status="failed"` with an `error`.
-- Don't mix local and Turing metrics in one batch call. Pass `model=` and the local ones come back with no score.
+- A batch shares one engine and model; names aren't routed individually. With a Turing model, every name goes to the cloud: local-only names fail, while names that also exist as cloud templates (such as `is_json`) succeed. Split the calls when some metrics should run locally and others in Turing.
 - To verify code without credentials, run a local metric first, then switch the engine. Always include one known-bad example, so you can see the metric actually fail.
 
 ## Gotchas
@@ -111,7 +111,7 @@ evaluate(prompt="Score 0-1: does the reply resolve the user's question?",
 | Installing `futureagi` into the eval environment | Keep evals in their own environment, or use MCP for prompts and datasets |
 | Treating `sampling_rate` as a fraction | `create_eval_task` takes a percentage from 1 to 100 |
 | `run_dataset_evals` with template IDs | It takes the **attached** eval IDs from `list_dataset_evaluations(eval_type="user")` |
-| Turing results with `score=None` in a mixed batch | Split local and cloud metrics into separate calls |
+| Local-only metric names failing in a batch with `model="turing_*"` | A batch uses one engine, so split local and cloud metrics into separate calls |
 | Local `faithfulness`, `hallucination_score`, `factual_consistency`, `contradiction_detection` or `claim_support` without the `[nli]` extra | They silently fall back to lexical heuristics, which passed "Paris is the capital of Germany" against a context saying Paris is France's capital. Install `agent-learning-kit[nli]`, or use a Turing template |
 | `embedding_similarity` raising `ImportError` | It needs `agent-learning-kit[embeddings]` (sentence-transformers) |
 | Trusting `score=0.0` | Check `reason` for `Input validation failed` (a missing required input) |

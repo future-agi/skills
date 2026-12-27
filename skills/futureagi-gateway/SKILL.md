@@ -59,7 +59,7 @@ If you get `model_not_found`, use the `provider/model` form or set up a model ma
 
 ### 5. Add features in the dashboard, not in headers
 
-Routing strategies, fallbacks, retries, budgets, rate limits and guardrail rules are configured in the dashboard or on the virtual key. The gateway **ignores** an `x-agentcc-config` header, so `GatewayConfig` objects sent from SDKs have no effect. Use per-request headers only for session IDs, metadata, cache control, provider lock and timeouts. See [references/features.md](references/features.md).
+Routing strategies, fallbacks, retries, budgets, rate limits and guardrail rules are configured in the dashboard or on the virtual key. The gateway **ignores** the `x-agentcc-config` JSON header, so routing, fallback and retry settings in an SDK `GatewayConfig` have no effect. Its cache and timeout fields still work, because the SDK also sends them as separate headers. Use per-request headers only for session IDs, metadata, cache control, provider lock and timeouts. See [references/features.md](references/features.md).
 
 ### 6. Report
 
@@ -72,6 +72,6 @@ List the files changed, the base URL and model names used, the verification resu
 | `AgentCC(base_url=".../v1")` | This calls `/v1/v1/chat/completions`. Use the bare host for `agentcc` and `@agentcc/client` |
 | `npm install agentcc` | The unscoped npm `agentcc` belongs to a third party. Use `@agentcc/client` (and `@agentcc/vercel`, `@agentcc/langchain`) |
 | Leaving out `baseURL` with `@agentcc/vercel` | Its default points at a dead host. Always pass `https://gateway.futureagi.com/v1` |
-| `x-agentcc-guardrail-policy: <ids>` (from the headers docs) | The gateway reads `X-Guardrail-Policy` with `log-only`, `disabled` or `strict`, and only if the key allows overrides. Usually leave it unset |
-| Expecting a post-stage guardrail to stop a stream | Post-stage checks run after the text is sent. Use pre-stage rules to block |
+| `x-agentcc-guardrail-policy: <ids>` (from the headers docs) | The gateway ignores that header. It reads `X-Guardrail-Policy` (`log-only`, `disabled` or `strict`), which returns 403 unless the key allows overrides and 400 for other values. Usually leave it unset |
+| Expecting a post-stage guardrail to stop a stream | It can only stop the remaining chunks, and only with `guardrails.streaming` enabled. Delivered text can't be recalled. Use pre-stage rules to block before generation |
 | Using platform keys (`FI_*`) for the gateway, or gateway keys for Protect | They're different credentials |

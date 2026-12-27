@@ -27,7 +27,10 @@ Online evals attach an eval to traced production traffic. They need traces in a 
 
 ## Inline evals while tracing
 
-To score specific calls as they happen (synchronously, in the app process), traceAI supports eval tags on spans: https://docs.futureagi.com/docs/sdk/tracing/eval-tags. Prefer eval tasks for production traffic: they keep the app path fast, and you can change them without a deploy.
+traceAI eval tags (`register(eval_tags=...)`) configure **server-side** evals on exported spans, and only for EXPERIMENT projects. `register()` rejects them for OBSERVE projects, and they never score inside the app process: https://docs.futureagi.com/docs/sdk/tracing/eval-tags.
+
+- For synchronous in-process scoring, call `fi.evals.evaluate()` yourself.
+- For production (Observe) traffic, use eval tasks. They keep the app path fast, and you can change them without a deploy.
 
 ## Pitfalls
 

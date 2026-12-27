@@ -30,10 +30,12 @@ Other paths:
 1. `list_eval_templates`, then `get_eval_template`, to find the template and its required inputs.
 2. `configure_dataset_evaluation` with `template_id`, a lowercase `name` (letters, digits, `-` or `_`), and `config.mapping` (template input to dataset column). Use `run: false` to set it up without running.
 3. `list_dataset_evaluations` with `eval_type: "user"` returns the **attached** eval IDs. Those, not template IDs, are what you pass to step 4.
-4. `run_dataset_evals` with `user_eval_ids` (this costs credits, so get approval). `failed_only: true` re-runs only the rows that failed.
+4. `run_dataset_evals` with `user_eval_ids` (this costs credits, so get approval).
+   - `failed_only: true` applies only to experiment evaluations (with `experiment_id`). There it retries **errored** cells, not rows that scored badly.
+   - On a plain dataset, the flag is ignored and every row is re-run for the selected evals.
 5. Read the results with `get_dataset`, or in the UI.
 
-To generate outputs first (running the app's prompt over every row), use `add_dataset_prompt`, which creates a prompt output column and starts processing (this costs credits), and `get_dataset_prompt_stats` to watch progress. Docs: https://docs.futureagi.com/docs/dataset/guides/run-a-prompt-on-every-row
+To generate outputs first (running the app's prompt over every row), use `add_dataset_prompt`, which creates a prompt output column and starts processing (this costs credits), then `get_dataset` to check cell status and completion. `get_dataset_prompt_stats` gives token, cost and timing statistics, not progress. Docs: https://docs.futureagi.com/docs/dataset/guides/run-a-prompt-on-every-row
 
 ## Experiments: compare variants on the same rows
 

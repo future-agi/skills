@@ -28,9 +28,9 @@ Present the inventory as a table and agree on which prompts move. Skip trivial o
 
 ## 3. Create and label (with approval)
 
-For each template, through the SDK or MCP `create_prompt_template`:
+For each template, using the SDK (`fi.prompt`), the Prompt Workbench, or the REST API. MCP `create_prompt_template` creates template metadata only, without messages or model configuration, and MCP can't commit versions or move labels.
 
-1. Create it.
+1. Create it with its messages and `model_configuration`.
 2. Commit v1 with the message "Migrated from <file>".
 3. Set the `Production` label to v1.
 

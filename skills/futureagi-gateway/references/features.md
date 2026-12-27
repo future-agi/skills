@@ -31,15 +31,15 @@ These are confirmed in the gateway source (October 2026):
 | `x-agentcc-trace-id` | Correlates the request with your own trace |
 | `x-agentcc-cache-ttl` (seconds), `x-agentcc-cache-namespace`, `x-agentcc-cache-force-refresh: true`, `Cache-Control: no-store` | Per-request cache control |
 | `x-agentcc-provider-lock` | Pins the request to one provider and skips routing |
-| `x-agentcc-complexity-override` | Overrides the complexity-based routing tier |
 | `x-agentcc-timeout` (Go duration such as `30s`), `x-agentcc-request-timeout` (ms) | Timeouts |
 | `X-Guardrail-Policy: log-only \| disabled \| strict` | Per-request guardrail mode. Works only when the key has `allow_policy_override` |
 
 **Ignored, although some docs list them:**
 
-- `x-agentcc-config`. So SDK `GatewayConfig` routing, fallback and retry objects sent as headers do nothing.
+- `x-agentcc-config`. So routing, fallback and retry settings in SDK `GatewayConfig` do nothing. Its cache and timeout fields still work, because they're also sent as the separate headers above.
+- `x-agentcc-complexity-override`. It's recorded in metadata, but tier selection doesn't use it.
 - `x-agentcc-user-id`, `x-agentcc-property-*`, `x-agentcc-session-name` and `x-agentcc-session-path`.
-- `x-agentcc-guardrail-policy`. The SDKs' `GatewayConfig.guardrails` and `@agentcc/vercel`'s `guardrailPolicy` send it, and the gateway can reject the request with 400 or 403, so leave those options unset.
+- `x-agentcc-guardrail-policy`. The SDKs' `GatewayConfig.guardrails` and `@agentcc/vercel`'s `guardrailPolicy` send it, so those options silently do nothing. The 400/403 checks belong to `X-Guardrail-Policy`.
 
 ## Response headers worth reading
 
