@@ -23,6 +23,9 @@ run_suite() {  # name, test file, packages...
   fi
 }
 
+echo "== capabilities: standard library only"
+(cd "$TESTS_DIR" && python3 test_capabilities.py) || status=1
+
 run_suite alk test_alk.py agent-learning-kit
 run_suite sdk test_sdk_and_tracing.py futureagi fi-instrumentation-otel traceAI-openai openai httpx
 run_suite conflict test_namespace_conflict.py agent-learning-kit futureagi

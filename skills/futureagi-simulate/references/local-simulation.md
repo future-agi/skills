@@ -12,7 +12,7 @@ description: Simulate, red-team and replay an agent locally with agent-learning-
 ```bash
 agent-learn doctor                 # offline environment check
 agent-learn init --preset run      # scaffold a manifest (presets: ci, run, redteam, optimize, all)
-agent-learn run run_manifest.json -o out.json --markdown report.md
+agent-learn run manifests/run.json -o out.json --markdown report.md
 ```
 
 `alk` is an alias for `agent-learn`. Example manifests list `required_env`. That's CI wiring metadata, and for bundled examples any placeholder value works.
@@ -63,8 +63,8 @@ Guide: https://github.com/future-agi/agent-learning-kit/blob/main/docs/redteam/r
 
 - `agent-learn baseline` stores a baseline. `agent-learn compare` diffs a run against it, and `agent-learn report` renders a run.
 - `--junit`, `--sarif` and `--markdown` make runs visible in CI. See the `futureagi-evals` skill's CI gates reference.
-- `agent-learn replay` re-runs recorded episodes against a new agent version.
-- `agent-learn shrink` minimizes a failing case to its essential turns.
+- `agent-learn replay` re-runs saved run, red-team, optimization or regression **manifests** (files, directories or globs). Point those manifests at the updated agent. Recorded failures must first become regression manifests.
+- `agent-learn shrink` minimizes a verified, local-only **attack-evolution** counterexample into a replayable regression manifest. It doesn't accept arbitrary failed conversations.
 
 ## The harness: point it at an agent
 

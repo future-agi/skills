@@ -11,6 +11,7 @@ Offline checks (always):
   - Shared content is in sync (scripts/sync_shared.py --check).
   - No code block installs a retired package.
   - Plugin manifests share one version, and README lists every skill.
+  - Capability, routing-prompt and hub coverage (scripts/capabilities.py --check).
 
 Online checks (--online):
   - Every docs.futureagi.com/docs URL appears in the live llms.txt.
@@ -160,6 +161,12 @@ def check_shared_sync() -> None:
         fail("shared content out of sync:\n" + proc.stderr.strip())
 
 
+def check_capabilities() -> None:
+    proc = subprocess.run([sys.executable, str(ROOT / "scripts/capabilities.py"), "--check"], capture_output=True, text=True)
+    if proc.returncode:
+        fail("capability coverage:\n" + proc.stderr.strip())
+
+
 def fetch(url: str) -> tuple[int, str]:
     req = urllib.request.Request(url, headers={"User-Agent": "future-agi-skills-validator"})
     try:
@@ -205,6 +212,7 @@ def main() -> int:
     check_shared_sync()
     check_manifests()
     check_readme([p.name for p in skill_dirs])
+    check_capabilities()
     if args.online:
         check_online()
 

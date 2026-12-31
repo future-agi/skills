@@ -39,7 +39,7 @@ Check the metric's input names with `get_registry().create(name, {}).input_model
 
 ## 2. Platform-tracked pipeline runs
 
-`Evaluator().evaluate_pipeline(project_name=..., version=..., eval_data=[{"eval_template", "model_name", "inputs": {col: [values]}}])` submits a versioned run, and `get_pipeline_results(project_name=..., versions=[...])` reads it back for comparison. Poll until it's complete, then gate on the comparison and post the table as a PR comment. The docs page above has a full GitHub Actions example. Swap in `agent-learning-kit` where it says `ai-evaluation`.
+`Evaluator().evaluate_pipeline(project_name=..., version=..., eval_data=[{"eval_template": "tone", "model_name": "turing_flash", "inputs": {"output": [reply]}}])` submits a versioned run, and `get_pipeline_results(project_name=..., versions=[...])` reads it back for comparison. Poll until it's complete, then gate on the comparison and post the table as a PR comment. The docs page above has a full GitHub Actions example. Swap in `agent-learning-kit` where it says `ai-evaluation`.
 
 ## 3. `agent-learn` release gates
 
@@ -49,7 +49,7 @@ ALK runs suites, simulations and red-team manifests locally, and emits `--junit`
 - `agent-learn eval <suite.json>` runs an eval suite.
 - `agent-learn run <manifest.json>` runs a simulation manifest (`--no-eval` to skip scoring).
 - `agent-learn redteam <manifest.json>` runs a red-team pass.
-- `agent-learn compare` and `agent-learn baseline` compare against a stored baseline.
+- `agent-learn baseline <result.json> -o <baseline.json>` creates a baseline from one run's results. `agent-learn compare <baseline.json> <current.json>` runs the regression comparison.
 - `agent-learn doctor` checks the local setup (it runs offline).
 
 Run `agent-learn <command> --help` for flags. Manifests list `required_env`; in CI, set real provider keys only for the agents that need them.

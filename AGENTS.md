@@ -18,6 +18,7 @@ If an agent could get it from one docs page, link the page instead. Every line c
 - `skills/<name>/SKILL.md` holds the frontmatter plus the workflow. `name` equals the directory name, in lowercase-hyphen form, at most 64 characters. `description` is at most 1024 characters, says what the skill does and when to use it, and names the trigger words users actually type.
 - `skills/<name>/references/*.md` holds detail that's loaded only when needed. Each reference has `name` and `description` frontmatter.
 - **Routing lives in exactly two places:** one line per reference in the `## Use case specific references` list in SKILL.md, and that reference's frontmatter `description`. Don't add "when to use" prose anywhere else.
+- **Capability index:** every reference belongs to a capability in `capabilities.json`. After editing it, run `python3 scripts/capabilities.py`. CI fails on a gap or a stale `CAPABILITIES.md`.
 - **Budgets:** SKILL.md has at most 260 lines and each reference at most 170 (`scripts/validate.py` enforces both). Aim well under. If you're near the limit, you're probably restating docs.
 - **Self-contained installs:** skills are installed one at a time, so never link to another skill's files. Refer to other skills **by name** ("the `futureagi-evals` skill"). Shared content lives in `shared/` and is copied into every skill by `scripts/sync_shared.py`.
 

@@ -1,0 +1,86 @@
+{
+  "areas": [
+    {
+      "area": "Set up and orient",
+      "capabilities": [
+        {"name": "Platform concepts and object model", "skill": "futureagi", "depth": "workflow", "docs": ["references/concepts.md"]},
+        {"name": "MCP server connection", "skill": "futureagi", "depth": "workflow", "docs": ["references/mcp-setup.md"]},
+        {"name": "Self-hosted deployment", "skill": "futureagi", "depth": "workflow", "docs": ["references/self-hosting.md"]},
+        {"name": "Reporting a problem with a skill", "skill": "futureagi", "depth": "workflow", "docs": ["references/skill-feedback.md"]}
+      ]
+    },
+    {
+      "area": "Observe",
+      "capabilities": [
+        {"name": "Python tracing: setup, context, manual spans, masking", "skill": "futureagi-tracing", "depth": "workflow", "docs": ["SKILL.md", "references/python.md"]},
+        {"name": "Python framework and model provider instrumentation", "skill": "futureagi-tracing", "depth": "workflow", "docs": ["references/python-frameworks.md"]},
+        {"name": "TypeScript and JavaScript tracing", "skill": "futureagi-tracing", "depth": "workflow", "docs": ["references/typescript.md"]},
+        {"name": "OTLP, Java, C# and existing instrumentation", "skill": "futureagi-tracing", "depth": "workflow", "docs": ["references/otlp-and-other-languages.md"]},
+        {"name": "Tracing coding agents", "skill": "futureagi-tracing", "depth": "workflow", "docs": ["references/coding-agents.md"]}
+      ]
+    },
+    {
+      "area": "Evaluate",
+      "capabilities": [
+        {"name": "Choosing metrics and evaluators", "skill": "futureagi-evals", "depth": "workflow", "docs": ["SKILL.md", "references/choose-an-evaluator.md"]},
+        {"name": "Datasets and experiments", "skill": "futureagi-evals", "depth": "workflow", "docs": ["references/datasets-and-experiments.md"]},
+        {"name": "Judge calibration and human annotation", "skill": "futureagi-evals", "depth": "workflow", "docs": ["references/judge-calibration.md"]},
+        {"name": "Online evals on production traces", "skill": "futureagi-evals", "depth": "workflow", "docs": ["references/online-evals.md"]},
+        {"name": "CI and release gates", "skill": "futureagi-evals", "depth": "workflow", "docs": ["references/ci-gates.md"]}
+      ]
+    },
+    {
+      "area": "Test before release",
+      "capabilities": [
+        {"name": "Platform simulation of chat and voice agents", "skill": "futureagi-simulate", "depth": "workflow", "docs": ["SKILL.md", "references/platform-simulation.md"]},
+        {"name": "Local simulation, red-teaming and replay", "skill": "futureagi-simulate", "depth": "workflow", "docs": ["references/local-simulation.md"]}
+      ]
+    },
+    {
+      "area": "Debug",
+      "capabilities": [
+        {"name": "Production failure investigation", "skill": "futureagi-investigate", "depth": "workflow", "docs": ["SKILL.md", "references/mcp-tools.md"]},
+        {"name": "Failure taxonomy from raw traces", "skill": "futureagi-investigate", "depth": "workflow", "docs": ["references/failure-analysis.md"]}
+      ]
+    },
+    {
+      "area": "Improve",
+      "capabilities": [
+        {"name": "Eval-driven improvement loop", "skill": "futureagi-agent-improvement", "depth": "workflow", "docs": ["SKILL.md", "references/loop-checklist.md"]},
+        {"name": "Prompt optimization", "skill": "futureagi-agent-improvement", "depth": "workflow", "docs": ["references/optimize.md"]}
+      ]
+    },
+    {
+      "area": "Manage prompts",
+      "capabilities": [
+        {"name": "Moving hardcoded prompts into versioned templates", "skill": "futureagi-prompts", "depth": "workflow", "docs": ["SKILL.md", "references/migrate-prompts.md"]},
+        {"name": "Changing and promoting a managed prompt", "skill": "futureagi-prompts", "depth": "workflow", "docs": ["references/change-a-prompt.md"]}
+      ]
+    },
+    {
+      "area": "Route and protect",
+      "capabilities": [
+        {"name": "Pointing LLM clients at the gateway", "skill": "futureagi-gateway", "depth": "workflow", "docs": ["SKILL.md", "references/clients.md"]},
+        {"name": "Routing, fallbacks, caching, budgets, MCP and A2A", "skill": "futureagi-gateway", "depth": "workflow", "docs": ["references/features.md"]},
+        {"name": "Runtime guardrails", "skill": "futureagi-gateway", "depth": "workflow", "docs": ["references/protect.md"]}
+      ]
+    },
+    {
+      "area": "Migrate",
+      "capabilities": [
+        {"name": "Cutting over from another platform", "skill": "migrate-to-futureagi", "depth": "workflow", "docs": ["SKILL.md", "references/source-platforms.md"]},
+        {"name": "Moving assets and proving parity", "skill": "migrate-to-futureagi", "depth": "workflow", "docs": ["references/assets-and-parity.md"]}
+      ]
+    },
+    {
+      "area": "Thin coverage",
+      "capabilities": [
+        {"name": "Knowledge bases", "skill": "futureagi", "depth": "pointer", "docs": ["references/concepts.md"]},
+        {"name": "Usage and cost overview", "skill": "futureagi-investigate", "depth": "pointer", "docs": ["references/mcp-tools.md"]},
+        {"name": "Alert rules", "skill": "futureagi-evals", "depth": "pointer", "docs": ["references/online-evals.md"]},
+        {"name": "Organizations, workspaces and roles", "skill": "futureagi", "depth": "pointer", "docs": ["references/concepts.md"]},
+        {"name": "Falcon AI, the in-app assistant", "skill": "futureagi", "depth": "pointer", "docs": ["SKILL.md"]}
+      ]
+    }
+  ]
+}

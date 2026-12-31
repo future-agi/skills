@@ -14,7 +14,7 @@ pip install "fi-instrumentation-otel>=1.1.0" traceAI-openai     # gRPC transport
 ## Register once, at startup, before the first model call
 
 ```python
-from dotenv import load_dotenv; load_dotenv()          # keys must be in the environment before register()
+from dotenv import load_dotenv; load_dotenv()          # optional (python-dotenv); keys must be set before register()
 from fi_instrumentation import register
 from fi_instrumentation.fi_types import ProjectType
 from traceai_openai import OpenAIInstrumentor
@@ -58,9 +58,9 @@ with using_attributes(session_id=conv.id, user_id=user.id,
     reply = agent.run(message)
 ```
 
-- Each helper is a sync or async context manager and also a decorator. They set `session.id` (and `gen_ai.conversation.id`), `user.id`, `metadata` and `tag.tags`.
+- Each helper works with `with` and `async with`. The decorator form is for synchronous functions only: on an `async def`, it silently loses the context, so use `async with` inside the function instead. They set `session.id` (and `gen_ai.conversation.id`), `user.id`, `metadata` and `tag.tags`.
 - `using_attributes(prompt_template=, prompt_template_label=, prompt_template_version=, prompt_template_variables=)`, or `using_prompt_template(template=, label=, version=, variables=)`, links spans to a managed prompt.
-- They reach **instrumentor and FITracer spans only**, not spans from a plain OpenTelemetry tracer.
+- They reach **FITracer spans and instrumentors built on FITracer** (OpenAI, Anthropic, LangChain and most others). Integrations that use a raw OpenTelemetry tracer don't pick them up, including the current Pydantic AI and vector-store instrumentors. Set those attributes explicitly there, and verify them in a real trace.
 
 ## Manual spans for steps no instrumentor covers
 
@@ -86,7 +86,11 @@ with tracer.start_as_current_span("route-request", fi_span_kind=FiSpanKindValues
 
 ## Masking
 
-Pass `TraceConfig(hide_inputs=..., hide_outputs=..., hide_input_messages=..., hide_output_messages=..., hide_input_images=..., hide_input_text=..., hide_output_text=..., hide_embedding_vectors=..., hide_llm_invocation_parameters=..., base64_image_max_length=..., pii_redaction=...)` to each instrumentor: `Instrumentor().instrument(tracer_provider=tp, config=cfg)`. Or set `FI_HIDE_*` and `FI_PII_REDACTION=true` (only the strings `"true"` and `"false"` are parsed). Hidden values become `__REDACTED__`. Check the result in a real trace.
+Pass `TraceConfig(hide_inputs=..., hide_outputs=..., hide_input_messages=..., hide_output_messages=..., hide_input_images=..., hide_input_text=..., hide_output_text=..., hide_embedding_vectors=..., hide_llm_invocation_parameters=..., base64_image_max_length=..., pii_redaction=...)` to FITracer-based instrumentors: `Instrumentor().instrument(tracer_provider=tp, config=cfg)`. Or set `FI_HIDE_*` and `FI_PII_REDACTION=true` (only the strings `"true"` and `"false"` are parsed).
+
+- **Not every integration honors this.** The current Pydantic AI and AutoGen instrumentors export prompt content through a raw tracer, ignoring `config`. Redact before the call, or don't enable them on sensitive paths.
+- Depending on the option, a hidden attribute is either **omitted** or replaced with `__REDACTED__`. PII redaction swaps in entity tokens such as `<EMAIL_ADDRESS>`.
+- Always check the exported attributes in a real trace.
 
 ## Flush and shutdown
 
@@ -100,7 +104,8 @@ Pass `TraceConfig(hide_inputs=..., hide_outputs=..., hide_input_messages=..., hi
 - **LiteLLM**: instrument **before** `from litellm import completion`, or call `litellm.completion(...)`.
 - **LangChain and LangGraph**: `LangChainInstrumentor` covers both. Don't also add the OpenAI instrumentor for the same calls unless you want the duplicate client-level spans.
 - **OpenAI Agents SDK**: by default it replaces the SDK's own trace processors (`exclusive_processor=True`).
-- **Agno, BeeAI and Strands**: call `configure_*_tracing(tracer_provider=tp)` before importing the framework. They silently do nothing if their OpenInference dependency is missing.
-- **LiveKit and Pipecat**: call `register(..., set_global_tracer_provider=True)`, then `enable_fi_attribute_mapping()`.
+- **Agno and BeeAI**: install `traceai-agno[agno]` / `traceai-beeai[beeai]`, which pull in the OpenInference bridges, and call `configure_*_tracing(tracer_provider=tp)` before importing the framework. Without the bridge they silently do nothing.
+- **Strands**: `configure_strands_tracing(tracer_provider=tp)` hooks Strands' native `StrandsTelemetry`; there's no OpenInference dependency.
+- **LiveKit and Pipecat**: call `register(..., set_global_tracer_provider=True)`, then `enable_fi_attribute_mapping()`. This only remaps the framework's own spans. Pipecat must also be installed as `pipecat-ai[tracing]` and run with `PipelineTask(..., enable_tracing=True)` (plus `enable_turn_tracking=True` for turn spans).
 
 Docs: https://docs.futureagi.com/docs/sdk/tracing/register and https://docs.futureagi.com/docs/sdk/tracing/context-helpers

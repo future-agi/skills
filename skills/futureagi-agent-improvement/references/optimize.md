@@ -26,8 +26,8 @@ Start with meta-prompt or ProTeGi. Use GEPA when the budget allows and the cheap
 
 1. The dataset needs a prompt output column created by **Run Prompt** (`add_dataset_prompt`). Optimization targets that column.
 2. Attach at least one eval template. The MCP schema doesn't enforce this, but runs need one.
-3. Call `create_optimization_run` with `name`, `column_id`, `optimizer_algorithm`, `optimizer_model_id`, `optimizer_config` (for example `num_trials`) and `user_eval_template_ids`. This costs credits, so get approval and state the expected size.
-4. Poll `get_optimization_run`. Statuses are queued, running and cancelled, and a cancelled run can be re-run.
+3. Call `create_optimization_run` with `name`, `column_id`, `optimizer_algorithm`, `optimizer_model_id`, `optimizer_config` with exactly the keys the chosen algorithm requires: `num_variations` for `random_search`, `min_examples`, `max_examples` and `n_trials` for `bayesian`, `task_description` and `num_rounds` for `metaprompt`, `max_metric_calls` for `gepa`. Unknown keys are rejected, and there's no `num_trials`; read the error and adjust, and `user_eval_template_ids`. This costs credits, so get approval and state the expected size.
+4. Poll `get_optimization_run`. The statuses are `not_started`, `pending` (a new run), `running`, `completed`, `failed` and `cancelled`. Stop at a terminal state; the UI calls `pending` "Queue". Re-running a cancelled run starts over.
 5. A run samples at most 50 rows, and the UI's default Max Metric Calls is 40.
 
 Docs: https://docs.futureagi.com/docs/optimization/guides/run-an-optimization and https://docs.futureagi.com/docs/optimization/guides/read-optimization-results

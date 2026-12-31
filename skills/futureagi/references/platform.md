@@ -22,7 +22,7 @@ This file is identical in every skill (synced from `shared/platform.md`). Produc
 
 ## Three ways in, in order of preference
 
-1. **MCP server**: `https://api.futureagi.com/mcp` (streamable HTTP, OAuth with dynamic client registration, so no API key is needed). OAuth starts on the first tool call; until then clients show it as needing authentication. It has about 107 tools in 14 groups: `context`, `observability`, `error_feed`, `evaluations`, `datasets`, `experiments`, `annotations`, `prompts`, `agents`, `simulation`, `optimization`, `gateway`, `dashboards` and `usage`. Each group is a separate OAuth scope and can be switched off, so a missing tool usually means a missing scope, not a missing feature. Call `whoami` first. Read each tool's input schema before calling it, because the server is the source of truth. Don't confuse it with `https://gateway.futureagi.com/mcp`, which is the gateway's MCP proxy for *your* tools.
+1. **MCP server**: `https://api.futureagi.com/mcp` (streamable HTTP, OAuth with dynamic client registration, so no API key is needed). OAuth starts on the first tool call; until then clients show it as needing authentication. Its tool catalog and OAuth scopes are deployment/version-dependent; do not rely on a fixed tool count or group list. The last checked catalog snapshot exposed 252 tools across 17 groups, including newer `skills`, `epoch` and `observability_eval_writes` capabilities. Start with least-privilege read scopes, call `whoami`, then inspect `tools/list` and every input schema before calling anything. A missing tool usually means a missing scope or profile, not a missing feature. Don't confuse it with `https://gateway.futureagi.com/mcp`, which is the gateway's MCP proxy for *your* tools.
 2. **SDKs**: see the package map below.
 3. **REST API**: `https://api.futureagi.com`, documented at https://docs.futureagi.com/docs/api. A partial OpenAPI spec is at https://docs.futureagi.com/openapi.json.
 
@@ -53,7 +53,7 @@ MCP mechanics that trip agents up:
 
 - Index: `https://docs.futureagi.com/llms.txt` lists about 800 pages by section. Find the page there first.
 - Full dump: `https://docs.futureagi.com/llms-full.txt` is about 5 MB. Download it once and grep it; never load the whole file into context.
-- Clean page source: pages serve HTML only (no `.md` variant). For the MDX source, fetch `https://raw.githubusercontent.com/future-agi/docs/main/src/pages/docs/<path>.mdx`, where `<path>` is the URL path after `/docs/`. Use `<path>/index.mdx` for section roots.
+- Clean page source: pages serve HTML only (no `.md` variant). For the MDX source, fetch `https://raw.githubusercontent.com/future-agi/docs/main/src/pages/docs/<path>.mdx`, where `<path>` is the URL path after `/docs/`. If that 404s, try `<path>/index.mdx`, which is how most section roots are stored (`self-hosting.mdx` isn't).
 - Docs that pre-date the package consolidation still say `pip install ai-evaluation` / `agent-opt` / `agent-simulate`. The code samples under those lines usually still work after you swap in `agent-learning-kit`.
 
 ## Self-hosted instances
@@ -62,7 +62,9 @@ Future AGI is open source (Apache 2.0) and self-hostable: https://docs.futureagi
 
 - **Tracing** (traceAI, raw OTLP): send to the collector. The docs set `FI_BASE_URL=http://localhost:4318`; for other machines, put a reverse proxy in front of it and use the `FI_COLLECTOR_PUBLIC_URL` the UI shows.
 - **API clients** (evals, Protect, prompts, datasets, MCP at `<api>/mcp`): use the API origin, `http://localhost:8000` by default.
-- Both SDK families read `FI_BASE_URL`. When one process both traces and calls the API on a self-hosted instance, pass the URL explicitly to one side (for example `fi_base_url=` on API clients) instead of relying on the env var.
+- Both SDK families read `FI_BASE_URL`. When one process both traces and calls the API on a self-hosted instance:
+  - Keep `FI_BASE_URL` on the **API origin**. Protect ignores its `fi_base_url=` argument, so the environment must be right for it.
+  - Give the tracer its endpoint explicitly: `register(..., span_exporter=HTTPSpanExporter(endpoint="http://<host>:4318/tracer/v1/traces"))`, with `HTTPSpanExporter` from `fi_instrumentation`.
 - Some features are licensed, not open source, and need `EE_LICENSE_KEY`: Error Feed clustering, SSO/SAML, and the cluster RCA agent. Embedding-based evals and knowledge bases need the `ml` profile. Check https://docs.futureagi.com/docs/self-hosting/configuration/profiles before promising a feature.
 
 ## Linking

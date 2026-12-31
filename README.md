@@ -26,6 +26,8 @@ Install them, then ask your agent for what you want, for example *"add Future AG
 | [`futureagi-gateway`](skills/futureagi-gateway) | Route LLM traffic through Agent Command Center (fallbacks, caching, budgets, virtual keys, MCP/A2A) and add guardrails with gateway rules or Protect. |
 | [`migrate-to-futureagi`](skills/migrate-to-futureagi) | Move from Langfuse, LangSmith, Braintrust, Arize/Phoenix, Raindrop, Helicone or OpenLLMetry: live cut-over, assets, parity checks, decommissioning. |
 
+[CAPABILITIES.md](CAPABILITIES.md) lists what is covered, task by task, and where coverage is thin.
+
 ## What makes these different
 
 - **Checked against what ships, not just what the docs say.** Every import, signature, default and header was confirmed against the published packages (`agent-learning-kit` 0.3.4, `fi-instrumentation-otel` 1.1.0, `futureagi` 0.6.13, `agentcc` 1.0.0) and the platform source. Where the docs and the code disagree, the skills say so and follow the code. Examples:
@@ -106,6 +108,7 @@ scripts/sync_shared.py          copy shared/ into each skill (run after editing 
 scripts/validate.py             format, links, budgets, manifests; --online checks docs URLs
 tests/                          smoke tests that run documented snippets against published packages
 evals/triggers.jsonl            prompts → expected skill, for checking skill routing
+capabilities.json               task → skill map; scripts/capabilities.py generates CAPABILITIES.md
 .claude-plugin/ .codex-plugin/ .cursor-plugin/ .mcp.json   plugin packaging
 ```
 
