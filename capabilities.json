@@ -16,7 +16,11 @@
         {"name": "Python framework and model provider instrumentation", "skill": "futureagi-tracing", "depth": "workflow", "docs": ["references/python-frameworks.md"]},
         {"name": "TypeScript and JavaScript tracing", "skill": "futureagi-tracing", "depth": "workflow", "docs": ["references/typescript.md"]},
         {"name": "OTLP, Java, C# and existing instrumentation", "skill": "futureagi-tracing", "depth": "workflow", "docs": ["references/otlp-and-other-languages.md"]},
-        {"name": "Tracing coding agents", "skill": "futureagi-tracing", "depth": "workflow", "docs": ["references/coding-agents.md"]}
+        {"name": "Tracing coding agents", "skill": "futureagi-tracing", "depth": "workflow", "docs": ["references/coding-agents.md"]},
+        {"name": "Counts, rankings, percentiles and before/after numbers with SQL", "skill": "futureagi-sql-analytics", "depth": "workflow", "docs": ["SKILL.md", "references/recipes.md"]},
+        {"name": "SQL columns, limits and error messages", "skill": "futureagi-sql-analytics", "depth": "workflow", "docs": ["references/sql-rules.md"]},
+        {"name": "Alerts and dashboards: create, prove and quiet", "skill": "futureagi-monitoring", "depth": "workflow", "docs": ["SKILL.md", "references/alert-rules.md"]},
+        {"name": "Alert baseline and replay on past data", "skill": "futureagi-monitoring", "depth": "workflow", "docs": ["references/baseline-queries.md"]}
       ]
     },
     {
@@ -24,30 +28,47 @@
       "capabilities": [
         {"name": "Choosing metrics and evaluators", "skill": "futureagi-evals", "depth": "workflow", "docs": ["SKILL.md", "references/choose-an-evaluator.md"]},
         {"name": "Datasets and experiments", "skill": "futureagi-evals", "depth": "workflow", "docs": ["references/datasets-and-experiments.md"]},
-        {"name": "Judge calibration and human annotation", "skill": "futureagi-evals", "depth": "workflow", "docs": ["references/judge-calibration.md"]},
+        {"name": "Judge calibration", "skill": "futureagi-evals", "depth": "workflow", "docs": ["references/judge-calibration.md"]},
         {"name": "Online evals on production traces", "skill": "futureagi-evals", "depth": "workflow", "docs": ["references/online-evals.md"]},
-        {"name": "CI and release gates", "skill": "futureagi-evals", "depth": "workflow", "docs": ["references/ci-gates.md"]}
+        {"name": "CI and release gates", "skill": "futureagi-evals", "depth": "workflow", "docs": ["references/ci-gates.md"]},
+        {"name": "Label scheme and blind double-review queues", "skill": "futureagi-human-review", "depth": "workflow", "docs": ["SKILL.md", "references/queue-setup.md"]},
+        {"name": "Working an annotation queue", "skill": "futureagi-human-review", "depth": "workflow", "docs": ["references/run-a-queue.md"]},
+        {"name": "Reviewer agreement and better labelling rules", "skill": "futureagi-human-review", "depth": "workflow", "docs": ["references/agreement.md"]},
+        {"name": "Checking a judge against people, golden dataset export", "skill": "futureagi-human-review", "depth": "workflow", "docs": ["references/judge-and-export.md"]}
       ]
     },
     {
       "area": "Test before release",
       "capabilities": [
         {"name": "Platform simulation of chat and voice agents", "skill": "futureagi-simulate", "depth": "workflow", "docs": ["SKILL.md", "references/platform-simulation.md"]},
-        {"name": "Local simulation, red-teaming and replay", "skill": "futureagi-simulate", "depth": "workflow", "docs": ["references/local-simulation.md"]}
+        {"name": "Local simulation and replay", "skill": "futureagi-simulate", "depth": "workflow", "docs": ["references/local-simulation.md"]},
+        {"name": "Red-teaming: threat list, attack runs, grading, regression set", "skill": "futureagi-red-team", "depth": "workflow", "docs": ["SKILL.md", "references/run-and-grade.md"]},
+        {"name": "Attack sets and attack datasets", "skill": "futureagi-red-team", "depth": "workflow", "docs": ["references/attack-sets.md"]},
+        {"name": "Attack scenarios as platform simulations", "skill": "futureagi-red-team", "depth": "workflow", "docs": ["references/platform-attacks.md"]},
+        {"name": "Voice agents: accents, noise and version comparison", "skill": "futureagi-voice", "depth": "workflow", "docs": ["references/simulate-and-compare.md"]}
       ]
     },
     {
       "area": "Debug",
       "capabilities": [
         {"name": "Production failure investigation", "skill": "futureagi-investigate", "depth": "workflow", "docs": ["SKILL.md", "references/mcp-tools.md"]},
-        {"name": "Failure taxonomy from raw traces", "skill": "futureagi-investigate", "depth": "workflow", "docs": ["references/failure-analysis.md"]}
+        {"name": "Failure taxonomy from raw traces", "skill": "futureagi-investigate", "depth": "workflow", "docs": ["references/failure-analysis.md"]},
+        {"name": "Voice calls: why a call went wrong", "skill": "futureagi-voice", "depth": "workflow", "docs": ["SKILL.md", "references/call-data.md"]},
+        {"name": "Voice agents on LiveKit, Pipecat or your own stack as calls", "skill": "futureagi-voice", "depth": "workflow", "docs": ["references/trace-your-own-agent.md"]},
+        {"name": "Scoring voice recordings", "skill": "futureagi-voice", "depth": "workflow", "docs": ["references/score-the-audio.md"]}
       ]
     },
     {
       "area": "Improve",
       "capabilities": [
         {"name": "Eval-driven improvement loop", "skill": "futureagi-agent-improvement", "depth": "workflow", "docs": ["SKILL.md", "references/loop-checklist.md"]},
-        {"name": "Prompt optimization", "skill": "futureagi-agent-improvement", "depth": "workflow", "docs": ["references/optimize.md"]}
+        {"name": "Prompt optimization", "skill": "futureagi-agent-improvement", "depth": "workflow", "docs": ["references/optimize.md"]},
+        {"name": "Where LLM cost and time go", "skill": "futureagi-reduce-cost", "depth": "workflow", "docs": ["SKILL.md", "references/spend-queries.md"]},
+        {"name": "Cutting LLM cost and latency", "skill": "futureagi-reduce-cost", "depth": "workflow", "docs": ["references/fixes.md"]},
+        {"name": "Proving a cost change with quality held", "skill": "futureagi-reduce-cost", "depth": "workflow", "docs": ["references/before-after.md"]},
+        {"name": "Epoch: launch, cost cap, verdict, shipping the fix", "skill": "futureagi-epoch-auto-fix", "depth": "workflow", "docs": ["SKILL.md", "references/endings-and-refusals.md"]},
+        {"name": "Scenarios from real failures", "skill": "futureagi-epoch-auto-fix", "depth": "workflow", "docs": ["references/scenarios-from-failures.md"]},
+        {"name": "Epoch with your own coding agent", "skill": "futureagi-epoch-auto-fix", "depth": "workflow", "docs": ["references/coding-agent-attempt.md"]}
       ]
     },
     {
@@ -66,6 +87,18 @@
       ]
     },
     {
+      "area": "Release and test agent tooling",
+      "capabilities": [
+        {"name": "Skills library: publish from a repository, versions and CI", "skill": "futureagi-skills-registry", "depth": "workflow", "docs": ["SKILL.md", "references/repository-and-ci.md"]},
+        {"name": "Skills library: test a version before it is promoted", "skill": "futureagi-skills-registry", "depth": "workflow", "docs": ["references/test-before-promote.md"]},
+        {"name": "Skills library: which agents load which version, unused skills", "skill": "futureagi-skills-registry", "depth": "workflow", "docs": ["references/loads-and-usage.md"]},
+        {"name": "Auditing coding agents: wasted tokens, repeated failures, unused skills", "skill": "futureagi-coding-agent-audit", "depth": "workflow", "docs": ["SKILL.md", "references/changes.md"]},
+        {"name": "Coding agent sessions on the platform, with private content", "skill": "futureagi-coding-agent-audit", "depth": "workflow", "docs": ["references/connect-and-privacy.md", "references/platform-queries.md"]},
+        {"name": "Testing an MCP server with real coding agents", "skill": "futureagi-mcp-testing", "depth": "workflow", "docs": ["SKILL.md", "references/requests-and-world.md"]},
+        {"name": "Fixing tool names, descriptions and inputs from the score", "skill": "futureagi-mcp-testing", "depth": "workflow", "docs": ["references/fix-by-cause.md"]}
+      ]
+    },
+    {
       "area": "Migrate",
       "capabilities": [
         {"name": "Cutting over from another platform", "skill": "migrate-to-futureagi", "depth": "workflow", "docs": ["SKILL.md", "references/source-platforms.md"]},
@@ -77,7 +110,6 @@
       "capabilities": [
         {"name": "Knowledge bases", "skill": "futureagi", "depth": "pointer", "docs": ["references/concepts.md"]},
         {"name": "Usage and cost overview", "skill": "futureagi-investigate", "depth": "pointer", "docs": ["references/mcp-tools.md"]},
-        {"name": "Alert rules", "skill": "futureagi-evals", "depth": "pointer", "docs": ["references/online-evals.md"]},
         {"name": "Organizations, workspaces and roles", "skill": "futureagi", "depth": "pointer", "docs": ["references/concepts.md"]},
         {"name": "Falcon AI, the in-app assistant", "skill": "futureagi", "depth": "pointer", "docs": ["SKILL.md"]}
       ]

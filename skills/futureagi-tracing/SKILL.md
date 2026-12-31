@@ -1,11 +1,13 @@
 ---
 name: futureagi-tracing
-description: Instrument an LLM app or agent with Future AGI tracing (traceAI, OpenTelemetry-based) - pick the framework instrumentor, register the tracer, add sessions, users, metadata and prompt versions, mask sensitive data, and verify the traces actually arrive. Also covers raw OTLP export and tracing coding agents (Claude Code, Cursor, Copilot CLI). Use when the user wants observability, tracing, monitoring or logging of LLM calls with Future AGI, mentions traceAI, fi_instrumentation, register() or Observe, or traces are missing or incomplete.
+description: Add Future AGI tracing (traceAI, OpenTelemetry) to an LLM app and prove that traces arrive. Use for observability, logging LLM calls, fi_instrumentation, register(), OTLP, missing spans, or sending Claude Code, Codex or Cursor sessions to Future AGI.
 ---
 
 # Future AGI tracing
 
 traceAI is Future AGI's OpenTelemetry instrumentation. A framework instrumentor captures model calls, tools, retrieval and agent steps as spans, and `register()` sends them to a Future AGI **Observe** project. Your job is to instrument the existing call sites and prove the traces are complete, without changing what the app does.
+
+**Another job?** Load that skill instead, if it is installed - what a coding agent wastes or gets wrong: `futureagi-coding-agent-audit`; why a traced app fails: `futureagi-investigate`.
 
 <!-- BEGIN shared/ground-rules.md (edit there, then run scripts/sync_shared.py) -->
 ## Ground rules
@@ -25,7 +27,7 @@ traceAI is Future AGI's OpenTelemetry instrumentation. A framework instrumentor 
 - Python framework instrumentors, with every package, class and publish status: [references/python-frameworks.md](references/python-frameworks.md)
 - TypeScript setup and packages, with their caveats: [references/typescript.md](references/typescript.md)
 - Java, C#, raw OTLP, and bridging other OTel instrumentation (OpenLLMetry, OpenInference, LangSmith): [references/otlp-and-other-languages.md](references/otlp-and-other-languages.md)
-- tracing coding agents (Claude Code, Cursor, Copilot CLI, OpenCode, Goose, Pi) rather than an app: [references/coding-agents.md](references/coding-agents.md)
+- connecting coding agents (Claude Code, Codex, Cursor, Copilot and others) rather than an app, with content off: [references/coding-agents.md](references/coding-agents.md)
 - credentials, MCP/SDK/REST access, packages, docs access: [references/platform.md](references/platform.md)
 
 ## Principles
@@ -102,7 +104,9 @@ Instrumentation isn't done when the code compiles.
 | No traces at all | No `tracer_provider=` passed, keys missing when `register()` ran, the process exited before flushing, or a wrong `FI_BASE_URL` (self-hosted should point at the collector, `:4318`) |
 | Traces in an "experiment" project | `project_type` left at its default |
 | LiteLLM calls missing | `from litellm import completion` ran before instrumenting. Instrument first, or call `litellm.completion` |
-| Session or user missing on some spans | Either the spans came from a raw OpenTelemetry tracer (some integrations use one), or an `async def` was decorated with the helper. Use `async with` inside the function |
+| Session or user missing on some spans | Either the spans came from a raw OpenTelemetry tracer (some integrations use one), or the helper decorates a generator function, or an `async def` with `fi-instrumentation-otel` below 1.3.2. Use `with` or `async with` inside the function |
+| Some Anthropic calls have no span | `traceAI-anthropic` 0.1.14 records only `messages.create`, not `messages.stream()`, `messages.parse()` or `beta.messages`. See the framework notes in the Python reference |
+| Streamed OpenAI calls have no tokens or cost | The request lacks `stream_options={"include_usage": True}` |
 | A stdio MCP server breaks after adding tracing | `register(verbose=True)` printed to stdout. Pass `verbose=False` |
 | Streaming spans never end | The app breaks out of the stream early. Spans close only when the stream is exhausted |
 

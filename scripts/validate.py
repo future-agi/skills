@@ -3,7 +3,8 @@
 
 Offline checks (always):
   - Agent Skills frontmatter: name matches the directory, is lowercase-hyphen
-    and at most 64 chars; description is 1-1024 chars.
+    and at most 64 chars; description is 1-260 chars and all of them together at most 5,200
+    (the format allows 1024 each; Claude Code drops descriptions when its whole skill list is too long).
   - Line budgets for SKILL.md and reference files (see AGENTS.md).
   - Every reference file is linked from its SKILL.md, and every relative link
     in a skill resolves.
@@ -11,6 +12,7 @@ Offline checks (always):
   - Shared content is in sync (scripts/sync_shared.py --check).
   - No code block installs a retired package.
   - Plugin manifests share one version, and README lists every skill.
+  - Every MCP tool name in a skill exists (scripts/mcp_tool_names.py).
   - Capability, routing-prompt and hub coverage (scripts/capabilities.py --check).
 
 Online checks (--online):
@@ -30,10 +32,14 @@ import sys
 import urllib.request
 from pathlib import Path
 
+import mcp_tool_names
+
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
 
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+DESCRIPTION_MAX_CHARS = 260
+DESCRIPTIONS_TOTAL_MAX_CHARS = 5200
 SKILL_MD_MAX_LINES = 260
 REFERENCE_MAX_LINES = 170
 EXEMPT_FROM_BUDGET = {"platform.md"}  # shared file, budgeted in shared/
@@ -83,8 +89,8 @@ def check_skill(skill_dir: Path) -> None:
         fail(f"{rel}/SKILL.md: name '{name}' must equal directory name '{skill_dir.name}'")
     if not NAME_RE.match(name) or len(name) > 64:
         fail(f"{rel}/SKILL.md: name '{name}' must be lowercase letters, digits and single hyphens, <= 64 chars")
-    if not 1 <= len(desc) <= 1024:
-        fail(f"{rel}/SKILL.md: description is {len(desc)} chars (must be 1-1024)")
+    if not 1 <= len(desc) <= DESCRIPTION_MAX_CHARS:
+        fail(f"{rel}/SKILL.md: description is {len(desc)} chars (must be 1-{DESCRIPTION_MAX_CHARS})")
 
     lines = text.count("\n") + 1
     if lines > SKILL_MD_MAX_LINES:
@@ -115,6 +121,13 @@ def check_skill(skill_dir: Path) -> None:
         for block in FENCE_RE.findall(body):
             if RETIRED_INSTALL.search(block):
                 fail(f"{md.relative_to(ROOT)}: code block installs a retired package (use agent-learning-kit)")
+
+
+def check_descriptions_total(skill_dirs: list[Path]) -> None:
+    files = [d / "SKILL.md" for d in skill_dirs if (d / "SKILL.md").exists()]
+    total = sum(len(parse_frontmatter(f.read_text(), str(f.relative_to(ROOT))).get("description", "")) for f in files)
+    if total > DESCRIPTIONS_TOTAL_MAX_CHARS:
+        fail(f"skills: the descriptions take {total} chars together (at most {DESCRIPTIONS_TOTAL_MAX_CHARS})")
 
 
 def check_manifests() -> None:
@@ -209,10 +222,13 @@ def main() -> int:
     skill_dirs = sorted(p for p in SKILLS.iterdir() if p.is_dir())
     for skill_dir in skill_dirs:
         check_skill(skill_dir)
+    check_descriptions_total(skill_dirs)
     check_shared_sync()
     check_manifests()
     check_readme([p.name for p in skill_dirs])
     check_capabilities()
+    for problem in mcp_tool_names.problems():
+        fail(problem)
     if args.online:
         check_online()
 

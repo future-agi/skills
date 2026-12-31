@@ -58,7 +58,7 @@ with using_attributes(session_id=conv.id, user_id=user.id,
     reply = agent.run(message)
 ```
 
-- Each helper works with `with` and `async with`. The decorator form is for synchronous functions only: on an `async def`, it silently loses the context, so use `async with` inside the function instead. They set `session.id` (and `gen_ai.conversation.id`), `user.id`, `metadata` and `tag.tags`.
+- Each helper works with `with` and `async with`. The decorator form works on plain functions, and since `fi-instrumentation-otel` 1.3.2 on `async def` and async generators. Below 1.3.2 those silently lose the context, and a decorated sync generator still does (as of 1.5.2): use `with` or `async with` inside the function. They set `session.id` (and `gen_ai.conversation.id`), `user.id`, `metadata` and `tag.tags`.
 - `using_attributes(prompt_template=, prompt_template_label=, prompt_template_version=, prompt_template_variables=)`, or `using_prompt_template(template=, label=, version=, variables=)`, links spans to a managed prompt.
 - They reach **FITracer spans and instrumentors built on FITracer** (OpenAI, Anthropic, LangChain and most others). Integrations that use a raw OpenTelemetry tracer don't pick them up, including the current Pydantic AI and vector-store instrumentors. Set those attributes explicitly there, and verify them in a real trace.
 
@@ -101,8 +101,10 @@ Pass `TraceConfig(hide_inputs=..., hide_outputs=..., hide_input_messages=..., hi
 ## Framework notes
 
 - **OpenAI**: patches the client class, so clients created before `instrument()` are still traced.
+- **OpenAI streaming**: without `stream_options={"include_usage": True}` in the request, the span has no tokens, so no cost. That changes the app's request and adds a last chunk with empty `choices`, so ask first.
+- **Anthropic**: `traceAI-anthropic` 0.1.14 records only `messages.create()`, with or without `stream=True`. `messages.stream()`, `messages.parse()` and `beta.messages` leave no span and no warning. With `anthropic` 1.14 or later, `Anthropic(open_telemetry={"tracer_provider": trace_provider})` fills the gap with the SDK's own spans, and `create()` is still recorded once. Those spans have model and tokens, but no span kind, session, user, input or output.
 - **LiteLLM**: instrument **before** `from litellm import completion`, or call `litellm.completion(...)`.
-- **LangChain and LangGraph**: `LangChainInstrumentor` covers both. Don't also add the OpenAI instrumentor for the same calls unless you want the duplicate client-level spans.
+- **LangChain and LangGraph**: `LangChainInstrumentor` covers both. Don't also add the OpenAI instrumentor for the same calls: each call then leaves two spans with the same tokens, so sums double. The model names can differ (`gpt-4o-mini` and `gpt-4o-mini-2024-07-18`), which hides it.
 - **OpenAI Agents SDK**: by default it replaces the SDK's own trace processors (`exclusive_processor=True`).
 - **Agno and BeeAI**: install `traceai-agno[agno]` / `traceai-beeai[beeai]`, which pull in the OpenInference bridges, and call `configure_*_tracing(tracer_provider=tp)` before importing the framework. Without the bridge they silently do nothing.
 - **Strands**: `configure_strands_tracing(tracer_provider=tp)` hooks Strands' native `StrandsTelemetry`; there's no OpenInference dependency.

@@ -15,7 +15,10 @@ If an agent could get it from one docs page, link the page instead. Every line c
 
 ## Structure
 
-- `skills/<name>/SKILL.md` holds the frontmatter plus the workflow. `name` equals the directory name, in lowercase-hyphen form, at most 64 characters. `description` is at most 1024 characters, says what the skill does and when to use it, and names the trigger words users actually type.
+- `skills/<name>/SKILL.md` holds the frontmatter plus the workflow. `name` equals the directory name, in lowercase-hyphen form, at most 64 characters. `description` is at most 260 characters, and all of them together at most 5,200 (`scripts/validate.py` enforces both): one sentence with what the skill does, one with the words users actually type. The first 60 characters matter most.
+- **The name must work alone.** Claude Code gives its skill list 1% of the context window and serves its built-in skills first. On a 200K window with the newest models nothing is left, and every other skill is listed by name only, whatever its length. So a new skill's name says what the job is. Published names don't change.
+- **"Another job?" line.** Each task skill has one line before the ground rules that names the neighbour to load for the jobs it is often confused with. This is where "not for" belongs, not in the description.
+- After a change to a name, a description or that line, run `evals/run_triggers.py` with default settings on the rows of that skill and its neighbours.
 - `skills/<name>/references/*.md` holds detail that's loaded only when needed. Each reference has `name` and `description` frontmatter.
 - **Routing lives in exactly two places:** one line per reference in the `## Use case specific references` list in SKILL.md, and that reference's frontmatter `description`. Don't add "when to use" prose anywhere else.
 - **Capability index:** every reference belongs to a capability in `capabilities.json`. After editing it, run `python3 scripts/capabilities.py`. CI fails on a gap or a stale `CAPABILITIES.md`.
@@ -42,6 +45,7 @@ The docs are partly stale (retired packages, wrong class names, wrong headers), 
 - Record versions when a claim depends on them ("as of 0.3.4"). When a package releases, re-run `tests/` and check the claims marked with versions.
 - When docs and code disagree, follow the code, say that the docs differ, and file a docs issue at https://github.com/future-agi/docs/issues.
 - MCP tool names and parameters come from the live server. Name only the tools a workflow actually uses, and tell the agent to read the schema.
+- The validator rejects a tool name that isn't in `scripts/mcp_tool_names.json`. After a platform release, refresh the list with `python3 scripts/mcp_tool_names.py --refresh <platform checkout>`. Without arguments the script also lists the tools that only the new server has: give each one a fallback. A word that isn't a tool goes into `NOT_TOOLS` in that script, with the reason.
 
 ## Behavior every skill must keep
 

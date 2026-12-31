@@ -13,7 +13,7 @@ Future AGI never triggers your pipeline. Your CI calls the SDK. Put evals in the
 | --- | --- |
 | Fast, deterministic, free checks on every PR | Local metrics through `evaluate()` in pytest |
 | Model-graded checks with history across versions in the platform | `Evaluator.evaluate_pipeline` and `get_pipeline_results` |
-| Agent behavior (multi-turn, tools, red-team) as a release check | `agent-learn` suites and manifests with JUnit or SARIF output |
+| Agent behavior (multi-turn, tools) as a release check | `agent-learn` suites and manifests with JUnit or SARIF output |
 
 ## 1. pytest with `evaluate()`
 
@@ -43,12 +43,12 @@ Check the metric's input names with `get_registry().create(name, {}).input_model
 
 ## 3. `agent-learn` release gates
 
-ALK runs suites, simulations and red-team manifests locally, and emits `--junit`, `--sarif` or `--markdown` for CI annotations:
+ALK runs suites and simulations locally, and emits `--junit`, `--sarif` or `--markdown` for CI annotations:
 
 - `agent-learn init --preset ci` scaffolds a CI preset.
 - `agent-learn eval <suite.json>` runs an eval suite.
 - `agent-learn run <manifest.json>` runs a simulation manifest (`--no-eval` to skip scoring).
-- `agent-learn redteam <manifest.json>` runs a red-team pass.
+- Don't gate on `agent-learn redteam` (0.3.9): it doesn't test your agent. Use the `futureagi-red-team` skill.
 - `agent-learn baseline <result.json> -o <baseline.json>` creates a baseline from one run's results. `agent-learn compare <baseline.json> <current.json>` runs the regression comparison.
 - `agent-learn doctor` checks the local setup (it runs offline).
 

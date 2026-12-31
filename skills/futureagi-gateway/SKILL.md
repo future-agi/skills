@@ -1,11 +1,13 @@
 ---
 name: futureagi-gateway
-description: Route an app's LLM traffic through Future AGI's Agent Command Center gateway (OpenAI-compatible) and add runtime guardrails with gateway rules or the Protect SDK. Covers base URLs, keys, model names, fallbacks, caching, budgets, virtual keys, MCP/A2A, and request logs. Use when the user mentions Agent Command Center, agentcc, gateway.futureagi.com, an LLM gateway/proxy/router, provider failover, LLM spend limits or caching, guardrails, Protect, or blocking prompt injection, toxicity or PII at runtime.
+description: Route LLM calls through Future AGI's gateway (Agent Command Center, agentcc) and block bad input or output. Use for an LLM proxy or router, fallback, spend limits, virtual keys, caching, guardrails, Protect, or to stop prompt injection, toxicity and PII.
 ---
 
 # Future AGI gateway and guardrails
 
 Agent Command Center is Future AGI's LLM gateway. Apps send OpenAI-format (or native Anthropic and Gemini) requests to it, and it handles provider routing, fallbacks, caching, budgets, guardrails and logging. Protect is the SDK-side guardrail for apps that don't route through the gateway. Your job is to put either one in front of the app's existing LLM calls **without changing what the app does**.
+
+**Another job?** Load that skill instead, if it is installed - attacking an agent to test it: `futureagi-red-team`; finding where the money goes: `futureagi-reduce-cost`.
 
 <!-- BEGIN shared/ground-rules.md (edit there, then run scripts/sync_shared.py) -->
 ## Ground rules
@@ -59,7 +61,7 @@ If you get `model_not_found`, use the `provider/model` form or set up a model ma
 
 ### 5. Add features in the dashboard, not in headers
 
-Routing strategies, fallbacks, retries, budgets, rate limits and guardrail rules are configured in the dashboard or on the virtual key. The gateway **ignores** the `x-agentcc-config` JSON header, so routing, fallback and retry settings in an SDK `GatewayConfig` have no effect. Its cache and timeout fields still work, because the SDK also sends them as separate headers. Use per-request headers only for session IDs, metadata, cache control, provider lock and timeouts. See [references/features.md](references/features.md).
+Routing strategies, fallbacks, retries, budgets, rate limits and guardrail rules are configured in the dashboard or on the virtual key. An SDK `GatewayConfig` (the `x-agentcc-config` header) is only partly read: since gateway 1.68.0 cache, retry, fallback and mirror apply, while load balancing, guardrails and routing are skipped, and older gateways ignore the header. The response header `x-agentcc-config-ignored` names what was skipped, so check it. See [references/features.md](references/features.md).
 
 ### 6. Report
 
@@ -72,6 +74,6 @@ List the files changed, the base URL and model names used, the verification resu
 | `AgentCC(base_url=".../v1")` | This calls `/v1/v1/chat/completions`. Use the bare host for `agentcc` and `@agentcc/client` |
 | `npm install agentcc` | The unscoped npm `agentcc` belongs to a third party. Use `@agentcc/client` (and `@agentcc/vercel`, `@agentcc/langchain`) |
 | Leaving out `baseURL` with `@agentcc/vercel` | Its default points at a dead host. Always pass `https://gateway.futureagi.com/v1` |
-| `x-agentcc-guardrail-policy: <ids>` (from the headers docs) | The gateway ignores that header. It reads `X-Guardrail-Policy` (`log-only`, `disabled` or `strict`), which returns 403 unless the key allows overrides and 400 for other values. Usually leave it unset |
+| `x-agentcc-guardrail-policy: <ids>` (from the headers docs) | It selects no guardrail. The header is an alias of `X-Guardrail-Policy` and takes a mode (`log-only`, `disabled` or `strict`): 403 unless the key allows overrides, 400 for other values. Usually leave it unset |
 | Expecting a post-stage guardrail to stop a stream | It can only stop the remaining chunks, and only with `guardrails.streaming` enabled. Delivered text can't be recalled. Use pre-stage rules to block before generation |
 | Using platform keys (`FI_*`) for the gateway, or gateway keys for Protect | They're different credentials |

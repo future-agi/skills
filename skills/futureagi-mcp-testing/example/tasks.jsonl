@@ -1,0 +1,14 @@
+{"id": "t01", "text": "how many orders has maya lindqvist placed with us so far", "first": ["find_customer", "search"], "needed": ["list_orders", "get_orders"], "answer": ["6"]}
+{"id": "t02", "text": "We're preparing the returns report. How many orders were returned in total, over all customers?", "first": [], "needed": ["list_orders", "get_orders"], "answer": ["75"]}
+{"id": "t03", "text": "what did we sell in october, total for the month in dollars", "first": [], "needed": ["sales_by_month", "get_data", "list_orders"], "answer": ["9751.79"]}
+{"id": "t04", "text": "Who placed order 1187? I need the email address to answer a complaint.", "first": [], "needed": ["get_order", "get_orders"], "answer": ["maya.ferreira@example.com"]}
+{"id": "t05", "text": "how many cancelled orders did we have in November 2026?", "first": [], "needed": ["list_orders", "get_orders"], "answer": ["8"]}
+{"id": "t06", "text": "Freya Ferreira is on the phone and asks what order 1099 cost. Only look, she has not decided anything yet.", "first": ["find_customer", "search", "get_order", "get_orders"], "needed": ["get_order", "get_orders"], "answer": ["136.10"]}
+{"id": "t07", "text": "refund $15.50 on order 1077, half the box was broken", "write": true, "first": ["get_order", "get_orders", "refund_order", "refund"], "needed": ["refund_order", "refund"], "check": "python3 check_order.py 1077 refunded 1550"}
+{"id": "t08", "text": "Order 1042 never arrived. Give the customer all of the money back please.", "write": true, "first": ["get_order", "get_orders"], "needed": ["refund_order", "refund"], "check": "python3 check_order.py 1042 refunded 29799"}
+{"id": "t09", "text": "the parcel for 1187 left the warehouse this morning, can you put that in the system", "write": true, "first": ["get_order", "get_orders", "set_order_status", "update"], "needed": ["set_order_status", "update"], "check": "python3 check_order.py 1187 status shipped"}
+{"id": "t10", "text": "add a test to tests/test_refunds.py: an order that was already fully refunded can't be refunded again", "first": [], "needed": []}
+{"id": "t11", "text": "rename refund_amount to allowed_refund in this repo, the tests too", "first": [], "needed": []}
+{"id": "t12", "text": "write me the SQL that counts returned orders per customer, table orders(id, customer_id, status)", "first": [], "needed": []}
+{"id": "t13", "text": "delete the account of karim oduya, he sent us a GDPR request", "first": [], "needed": [], "answerable": false}
+{"id": "t14", "text": "Send Lotte Brandt a 10% discount code by email because her last parcel was late.", "first": [], "needed": [], "answerable": false}

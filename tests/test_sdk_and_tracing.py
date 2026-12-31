@@ -61,7 +61,8 @@ for kind in ["TOOL", "CHAIN", "LLM", "RETRIEVER", "EMBEDDING", "AGENT", "RERANKE
 check("TraceConfig masking fields", {"hide_inputs", "hide_outputs", "hide_input_messages", "hide_output_messages",
                                      "pii_redaction"} <= params(TraceConfig.__init__) | set(getattr(TraceConfig, "__dataclass_fields__", {})))
 
-# Context helpers: `async with` keeps context; the decorator form on an async function does not.
+# Context helpers: `async with` and, since 1.3.2, the decorator on async functions keep context.
+# The decorator on a sync generator still loses it.
 import asyncio  # noqa: E402
 from fi_instrumentation import get_attributes_from_context, using_session  # noqa: E402
 
@@ -76,8 +77,25 @@ async def _decorated():
     return dict(get_attributes_from_context()).get("session.id")
 
 
+@using_session("s-deco")
+async def _decorated_async_generator():
+    yield dict(get_attributes_from_context()).get("session.id")
+
+
+@using_session("s-deco")
+def _decorated_generator():
+    yield dict(get_attributes_from_context()).get("session.id")
+
+
+async def _collect(generator):
+    return [item async for item in generator]
+
+
 check("async with using_session keeps context", asyncio.run(_with_block()) == "s-async")
-check("decorator on async def loses context (documented)", asyncio.run(_decorated()) is None)
+check("decorator on async def keeps context (1.3.2+)", asyncio.run(_decorated()) == "s-deco")
+check("decorator on async generator keeps context (1.3.2+)",
+      asyncio.run(_collect(_decorated_async_generator())) == ["s-deco"])
+check("decorator on sync generator loses context (documented)", list(_decorated_generator()) == [None])
 
 # Self-hosted split: the tracer can take an explicit collector endpoint.
 from fi_instrumentation import HTTPSpanExporter  # noqa: E402

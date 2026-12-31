@@ -1,44 +1,39 @@
 ---
 name: futureagi-judge-calibration
-description: Validate an LLM judge (Turing or custom) against human labels using annotation queues, measure agreement, iterate the rubric, and feed corrections back.
+description: Validate an LLM judge (Turing or custom) against human labels - sample, blind labels, agreement, rubric fixes, and feeding corrections back.
 ---
 
-# Judge calibration with annotation queues
+# Judge calibration
 
-A judge is ready to gate decisions only after it agrees with people on real examples. Humans label, and you measure. Don't label on the user's behalf.
+A judge can gate decisions only after it agrees with people on real examples. People label, you measure: never submit your own opinion as a human label. For the full job (label scheme, blind queue, disagreements, golden dataset) use the `futureagi-human-review` skill. If it isn't installed, this page is enough to check one judge.
 
-## 1. Pick the sample
+## 1. Sample
 
-Take 50 to 100 items from the population the judge will score: traces, spans, or dataset rows. Oversample the borderline and suspected failures (low scores, user complaints, error clusters), so the sample isn't 95% easy passes. Record how you sampled, because it affects how far the agreement number generalizes.
+Take about 100 items from what the judge will score, with 30 or more failures. Mix random items with suspected failures (low scores, complaints, error clusters) and note which is which: only the random part says how often something happens.
 
-## 2. Set up the queue
+## 2. Get the labels
 
-Docs: https://docs.futureagi.com/docs/annotations. Concepts: queues and items, labels, scores.
+- One label per criterion. Ask the judge's own question with the judge's own words (`Passed`, `Failed`), plus "Cannot tell", and one line of reason for every failure.
+- Put the items in a dataset and label the **dataset rows**. On a trace or span, the reviewer's page also shows the judge's verdict. For the same reason, run the judge on the dataset only after the labels are in.
+- Two people per item, at least on a part of them. Without that you don't know how far people agree with each other.
+- Build the queue in the app (https://docs.futureagi.com/docs/annotations/guides/create-queue) or with `fi.platform.Client` from `futureagi`: `annotations.labels.create`, `annotation_queues.create` (`annotations_required=2`, `auto_assign=True`, `annotator_ids`), `annotation_queues.items.add`, then `annotation_queues.update_status(id, status="active")`. Don't use the older `fi.queues.AnnotationQueue`: it can't set reviewers. Ask before you create anything.
+- Read the answers back with `annotation_queues.export(id)`.
 
-- Create the **labels** first: one label per criterion, matching the judge's scale (pass/fail or a 3-point scale), plus a free-text `notes` field for "why".
-- Create the **queue** with those labels and clear instructions. Set `annotations_required` to 2 when you need inter-rater agreement.
-- Add the items. When content lives on a child span, add that span, not the empty root trace.
+## 3. Measure
 
-Creating queues and labels goes through the `futureagi` SDK (`fi.queues.AnnotationQueue`: `create`, `create_label`, `add_label`, `add_items`, `get_agreement`, `export_to_dataset`) or the UI. Over MCP you can list and read queues and submit annotations (`list_annotation_queues`, `list_annotation_queue_items`, `get_annotation_item_detail`, `submit_annotation`, `complete_annotation_item`), but MCP can't create queues. Docs: https://docs.futureagi.com/docs/annotations/reference/sdk-api
+- Count the four cases, judge against people. Report recall and precision on **failures**, with counts: 9 of 10 caught can mean anything from 60% to 98%.
+- Report Cohen's kappa next to the kappa between the two people. The judge can't be expected to beat that.
+- `compute_confusion_metrics(tp, fp, tn, fn)` in `fi.evals.feedback` counts a pass as positive. Recall on failures is its `catch_rate`, not its `recall`.
+- Read every disagreement and sort it: unclear rubric, judge error, or human error.
 
-Give the user the queue link and the instruction, for example: *"Label these 60 items. For each, mark pass or fail on 'refund policy followed' and write one line about why."*
+Below a kappa of 0.6 the judge isn't ready for a trend, an alert or a gate. A gate or an alert also needs the user's own limit for missed failures and false alarms, met on held-out items.
 
-## 3. Measure agreement
+## 4. Fix the rubric, not the threshold
 
-Once the labels are in, run the judge on the same items and compare:
+Keep a third of the items aside. On the rest, add the missing rules and take examples from the disagreements, then run the judge again. Moving `pass_threshold` until the numbers look good is overfitting. Report the result on the held-out third, once.
 
-- **Confusion matrix** against human labels, with the counts. Report precision and recall on the class you care about (usually "fail").
-- **Agreement**: Cohen's kappa, or plain percent agreement when there are few items. Report human-to-human agreement too, if there are two raters; the judge can't be expected to beat that ceiling.
-- **Read every disagreement.** Sort them into rubric ambiguity, judge error, and human error.
+## 5. Keep it calibrated
 
-Rules of thumb: kappa ≥ 0.6, and fail-class recall that fits the stakes, before the judge gates CI or drives alerts. Below that, it's a monitoring signal, not a gate.
-
-## 4. Iterate the rubric, not the threshold
-
-Fix the ambiguities you found: sharpen the definitions, add anchored examples taken from the disagreements, and state how to handle edge cases. Re-run on the **same** items. Moving `pass_threshold` until the numbers look good is overfitting; hold out 20 to 30% of the items to confirm the final version.
-
-## 5. Promote and keep it calibrated
-
-- Save the calibrated judge as a platform template (`create_eval_template`, then `test_evaluation`) so datasets, experiments and eval tasks all use the same version.
-- Export the labeled queue to a dataset (`export_to_dataset`). That becomes the judge's regression set; re-check it whenever the rubric or the judge model changes.
-- Feed corrections back. The ALK feedback store (`fi.evals.feedback`) retrieves similar past corrections as few-shot examples (`evaluate(..., augment=True, feedback_store=...)`). Docs: https://docs.futureagi.com/docs/evaluation/concepts/feedback
+- Save the judge as a platform template (`create_eval_template`, then try the saved one with `run_evaluation`, or with `test_evaluation` and its `template_id` on a server without that tool), so datasets, experiments and eval tasks use the same version.
+- Keep the labeled items as the judge's regression set, and run them again when the rubric or the judge model changes. `annotation_queues.export_to_dataset` writes one set of columns per reviewer and no settled verdict, so add that column yourself.
+- The ALK feedback store (`fi.evals.feedback`) can give past corrections to the judge as examples: `evaluate(..., augment=True, feedback_store=...)`. Don't test on items that are in the store. Docs: https://docs.futureagi.com/docs/evaluation/concepts/feedback

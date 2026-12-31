@@ -1,29 +1,47 @@
 ---
 name: futureagi-trace-coding-agents
-description: Trace coding agents themselves (Claude Code, Cursor, Copilot CLI, OpenCode, Goose, Pi, OpenClaw, Antigravity) into Future AGI - nothing to instrument in the user's app.
+description: Connect a coding agent itself (Claude Code, Codex, Cursor, Copilot, OpenCode, Goose, Pi, OpenClaw, Antigravity, Grok Build, Gemini CLI) to Future AGI, with prompts and code kept out of the traces - nothing to instrument in the user's app.
 ---
 
 # Tracing coding agents
 
-When the user wants to observe their coding agent rather than their application, nothing in the repo needs instrumenting. Each agent has its own exporter path. Prompt and tool **content is off by default** everywhere, so turn it on only if the user wants it and understands it captures code and prompts.
+One command connects each agent. This page covers connection and privacy only. To audit what the agents do (waste, failures, unused skills), or when a trace is incomplete, use the `futureagi-coding-agent-audit` skill.
 
-| Agent | Mechanism | Credentials live in | Content switch | Trace unit | Docs |
-| --- | --- | --- | --- | --- | --- |
-| Claude Code | Native OpenTelemetry (beta) into a local `otelcol-contrib` ≥ 0.144.0 on `127.0.0.1:4318`, using the docs' collector config. The `env` block of **user** `~/.claude/settings.json` needs `CLAUDE_CODE_ENABLE_TELEMETRY=1`, `CLAUDE_CODE_ENHANCED_TELEMETRY_BETA=1`, `OTEL_TRACES_EXPORTER=otlp`, `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf` and `OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318`. A repo's `.claude/settings.json` is ignored for these | Collector env (`FI_API_KEY`, `FI_SECRET_KEY`, `FI_PROJECT_NAME`, `FI_OTLP_ENDPOINT`) | `OTEL_LOG_USER_PROMPTS`, `OTEL_LOG_TOOL_DETAILS`, `OTEL_LOG_TOOL_CONTENT` | One trace per prompt, grouped by session | https://docs.futureagi.com/docs/integrations/coding-agents/claude-code |
-| Cursor | hook-to-otlp emitter. `install.sh <project>` or `--user` writes `.cursor/hooks.json` (observe-only hooks) | `~/.config/fi-hook-to-otlp/env` | `FI_HOOK_CAPTURE_CONTENT=1` | One trace per conversation | https://docs.futureagi.com/docs/integrations/coding-agents/cursor |
-| GitHub Copilot CLI | Native OpenTelemetry through a `copilot()` shell function: `OTEL_EXPORTER_OTLP_ENDPOINT=https://api.futureagi.com/tracer`, the two headers, and `OTEL_RESOURCE_ATTRIBUTES=project_name=...,project_type=observe` | Shell session | `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true` | One trace per turn | https://docs.futureagi.com/docs/integrations/coding-agents/github-copilot |
-| OpenCode | Plugin `futureagi-otlp.ts` in `.opencode/plugins/` **or** `~/.config/opencode/plugins/`, not both | Shell `FI_*` | `FI_CAPTURE_CONTENT=true` | One trace per session | https://docs.futureagi.com/docs/integrations/coding-agents/opencode |
-| Goose | Native OpenTelemetry into a local collector, with traces only (metrics and logs set to `none`) | Collector env | `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true` | One trace per reply | https://docs.futureagi.com/docs/integrations/coding-agents/goose |
-| Pi / Oh My Pi | An extension or hook file (the project must be trusted) | Shell `FI_*` | `FI_CAPTURE_CONTENT=true` | One trace per session | https://docs.futureagi.com/docs/integrations/coding-agents/pi |
-| OpenClaw | `diagnostics-otel` plugin plus `openclaw config patch` | `~/.openclaw/.env` | `captureContent` | One trace per agent run | https://docs.futureagi.com/docs/integrations/coding-agents/openclaw |
-| Antigravity CLI | hook-to-otlp, `.agents/hooks.json` | `~/.config/fi-hook-to-otlp/env` | `FI_HOOK_CAPTURE_CONTENT=1` | Session | https://docs.futureagi.com/docs/integrations/coding-agents/google-antigravity |
+## Turn content off before the first session
 
-Codex has no documented path yet. If it supports OpenTelemetry export, the generic OTLP settings in [otlp-and-other-languages.md](otlp-and-other-languages.md) apply. Treat that as untested and verify that a trace arrives.
+With `@traceai/agents` 0.1.0, content capture is **on by default**: prompts, replies and tool input and output, up to 20,000 characters per field. Redaction covers known key formats, not customer data or unusual secrets. Older guides that say "off by default" describe the retired collector and hook recipes.
 
-## Notes
+```bash
+npx @traceai/agents setup claude --project coding-agents --no-capture-content
+```
 
-- The docs pages pin the versions they were tested on (for example Cursor 3.24.18 on macOS, Copilot CLI 1.0.98, Goose 1.54.0). Newer releases usually work, but check that a trace arrives.
-- Claude Code's direct mode, without the collector, loses span types, token counts and PII scrubbing, so prefer the collector.
-- The Claude Code cost estimate is too high, because cached tokens are priced at the full rate.
-- hook-to-otlp needs Python 3.9 or later and a POSIX shell. For debugging, use `FI_HOOK_LOG_FILE` and `FI_HOOK_DUMP_FILE`, or `FI_HOOK_DISABLED=1` to turn it off. Reference: https://docs.futureagi.com/docs/integrations/coding-agents
-- Editing `~/.claude/settings.json` or shell profiles changes the user's global setup. Show the exact diff and get approval first.
+- Use this form unless the user chose content after you explained it. Model names, tool names, times, token counts and a hashed session ID are still sent.
+- Check the output for `Capture: structure only` and the right destination. Without the flag, setup keeps the saved choice, or turns content on if there is none.
+- `FI_AGENT_CAPTURE_CONTENT` in the agent's environment beats the saved choice **both ways**: `false` turns content off for that process, and `true` turns it on even where the user and the repository turned it off. Check that no shell profile sets it to `true`.
+- A repository's config can turn content off, never on.
+- `disable` and `uninstall` stop new data. They don't delete traces already sent.
+
+## Set up
+
+1. Setup changes the user's global agent config (hooks or a plugin) and saves the keys under `~/.config/futureagi/agents/`. Say so and get a yes.
+2. The keys go into hidden prompts, so the user runs the command in their own terminal, unless `FI_API_KEY` and `FI_SECRET_KEY` are already in the environment.
+3. Remove the old collector or copied hooks for that agent first, or each turn is recorded twice. Claude Code stops with `NATIVE_TRACING_CONFLICT` while its own beta tracing is on.
+4. Restart open sessions, do one small task that uses a tool, and send a second prompt (Claude Code finishes a trace only then, or at the end of the session).
+5. Fetch the trace. It needs model spans with tokens, and tool spans. An accepted export doesn't prove that.
+
+| Agent | Setup name | Watch out for |
+| --- | --- | --- |
+| Claude Code | `claude` | |
+| Codex CLI | `codex` | The user must approve the hooks in `/hooks` |
+| Cursor IDE and CLI | `cursor` | Print mode (`-p`) is partial |
+| Copilot CLI | `copilot` | Traced only when started with `npx @traceai/agents run copilot` |
+| Copilot in VS Code | `copilot-vscode` | Reload the window |
+| OpenClaw | `openclaw` | Traced only when started with `npx @traceai/agents run openclaw -- agent --local ...` |
+| OpenCode | `opencode` (V2), `opencode-v1` | Never install both |
+| Antigravity, Goose, Pi, Oh My Pi, Grok Build, Hermes | `antigravity`, `goose`, `pi`, `oh-my-pi`, `grok`, `hermes` | |
+| Gemini CLI | none: local collector recipe | Content is removed by the collector. `OTEL_EXPORTER_OTLP_ENDPOINT` and `GEMINI_TELEMETRY_OTLP_ENDPOINT` bypass it, so unset them |
+| Kiro, Augment Code | none: hook recipe | Content is off unless `FI_HOOK_CAPTURE_CONTENT=1` |
+
+**One repository only:** `--scope project` works for Claude Code, Cursor, Copilot CLI, Goose, Pi, OpenClaw and OpenCode V1. Codex, Antigravity, Grok Build and OpenCode V2 refuse to install with it. They install for the whole user, and a config file in the repository can only change the project or turn content off there.
+
+Host versions, config files and hosted agents (not supported): https://docs.futureagi.com/docs/integrations/coding-agents, with one page per agent.

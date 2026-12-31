@@ -1,6 +1,6 @@
 ---
 name: futureagi-local-simulation
-description: Simulate, red-team and replay an agent locally with agent-learning-kit (agent-learn CLI and fi.alk.simulate) - offline, CI-friendly, with JUnit/SARIF output.
+description: Simulate and replay an agent locally with agent-learning-kit (agent-learn CLI and fi.alk.simulate) - offline, CI-friendly, with JUnit/SARIF output.
 ---
 
 # Local simulation with agent-learning-kit
@@ -11,7 +11,7 @@ description: Simulate, red-team and replay an agent locally with agent-learning-
 
 ```bash
 agent-learn doctor                 # offline environment check
-agent-learn init --preset run      # scaffold a manifest (presets: ci, run, redteam, optimize, all)
+agent-learn init --preset run      # scaffold a manifest (other presets: ci, optimize)
 agent-learn run manifests/run.json -o out.json --markdown report.md
 ```
 
@@ -47,23 +47,14 @@ report = await S.SimulationRunner().run(spec, target=agent)   # spec: S.Simulati
 
 ## Red-teaming
 
-```bash
-agent-learn redteam redteam_manifest.json --sarif redteam.sarif
-```
-
-Or build the manifest in code with `fi.alk.redteam.build_redteam_manifest(name=..., attacks=("prompt_injection",), surfaces=("tool",), agent=..., threshold=0.9, simulation_engine="local_text")` and run it with `redteam_manifest_file(path)`.
-
-- Choose `attacks` and `surfaces` from the agent's real exposure. Untrusted text reaching the model through tools or retrieval is the usual hole.
-- A red-team result proves a breaking input **exists**. A clean run doesn't prove there isn't one, so report it that way.
-- Turn every successful attack into a regression case (`agent-learn promote-to-regression`) and a guardrail candidate (the `futureagi-gateway` skill, Protect).
-
-Guide: https://github.com/future-agi/agent-learning-kit/blob/main/docs/redteam/red-team-anything.md
+Use the `futureagi-red-team` skill, not `agent-learn redteam` or `agent-learn promote-to-regression`.
+As of 0.3.9 they don't test your agent: one that refused everything failed, one that ignored its input, called the kit's own status tools and claimed to be safe passed, and the promoted regression test never calls the agent.
 
 ## Comparing and gating
 
 - `agent-learn baseline` stores a baseline. `agent-learn compare` diffs a run against it, and `agent-learn report` renders a run.
 - `--junit`, `--sarif` and `--markdown` make runs visible in CI. See the `futureagi-evals` skill's CI gates reference.
-- `agent-learn replay` re-runs saved run, red-team, optimization or regression **manifests** (files, directories or globs). Point those manifests at the updated agent. Recorded failures must first become regression manifests.
+- `agent-learn replay` re-runs saved run, optimization or regression **manifests** (files, directories or globs). Point those manifests at the updated agent. Recorded failures must first become regression manifests.
 - `agent-learn shrink` minimizes a verified, local-only **attack-evolution** counterexample into a replayable regression manifest. It doesn't accept arbitrary failed conversations.
 
 ## The harness: point it at an agent

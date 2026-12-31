@@ -22,18 +22,21 @@ This file is identical in every skill (synced from `shared/platform.md`). Produc
 
 ## Three ways in, in order of preference
 
-1. **MCP server**: `https://api.futureagi.com/mcp` (streamable HTTP, OAuth with dynamic client registration, so no API key is needed). OAuth starts on the first tool call; until then clients show it as needing authentication. Its tool catalog and OAuth scopes are deployment/version-dependent; do not rely on a fixed tool count or group list. The last checked catalog snapshot exposed 252 tools across 17 groups, including newer `skills`, `epoch` and `observability_eval_writes` capabilities. Start with least-privilege read scopes, call `whoami`, then inspect `tools/list` and every input schema before calling anything. A missing tool usually means a missing scope or profile, not a missing feature. Don't confuse it with `https://gateway.futureagi.com/mcp`, which is the gateway's MCP proxy for *your* tools.
+1. **MCP server**: `https://api.futureagi.com/mcp` (streamable HTTP, OAuth with dynamic client registration, so no API key is needed). OAuth starts on the first tool call; until then clients show it as needing authentication. Call `whoami` first. Newer servers list only the common tools and add `search_tools`, `run_read_tool` and `run_write_tool` for the rest: **a tool that this skill names but your list lacks is one `search_tools` call away**, so search before you say that something is missing. Older servers list every tool and have no `search_tools`. A tool found by neither usually means a scope that wasn't granted. Don't confuse it with `https://gateway.futureagi.com/mcp`, which is the gateway's MCP proxy for *your* tools.
 2. **SDKs**: see the package map below.
 3. **REST API**: `https://api.futureagi.com`, documented at https://docs.futureagi.com/docs/api. A partial OpenAPI spec is at https://docs.futureagi.com/openapi.json.
 
 MCP mechanics that trip agents up:
 
 - `filters`, `sort_params` and `attribute_keys` on trace, span and session tools are **JSON-encoded strings**, not objects.
-- `page_number` is zero-based. Pass either `cursor` or `page_number`, never both. A 422 with `page_depth_exceeded` means you should narrow the time window rather than page deeper.
-- `total_rows` can be a lower bound. Pass `allow_sampled: false` when you need an exact count.
+- **Page with `cursor`**: send `next_cursor` of the last answer with the same other inputs, and go on while `has_more` is true, also after a short or empty page. If the tool's schema has `cursor_mode` (older servers), send `true` from the first page. `page_number` starts at 0, never goes together with `cursor`, and on newer servers works only with `sort_params`. A 422 with `page_depth_exceeded` means you should narrow the time window rather than page deeper.
+- `total_rows` can be a lower bound. For an exact count use `run_sql`. On a server without it, send `allow_sampled: false` if the tool's schema has that input.
+- Send only inputs that the tool's schema on this server has. Older and newer servers differ, and the schema wins over this file.
 - `sampling_rate` on `create_eval_task` is a percentage from 1 to 100, not a fraction.
-- `get_error_cluster_overview` responses can exceed the MCP size limit. Start with `rep_limit: 3`.
-- Tools marked `openWorldHint` (for example `run_dataset_evals`, `run_environment`, `test_evaluation`, `run_prompt`) spend credits or call providers.
+- Answers have a size limit. If one has `_mcp.truncated`, it is incomplete: follow `_mcp.message` and use `_mcp.retry_arguments`. An older server refuses instead (`HTTP_413`): ask for a smaller page (`page_size`, `limit`, `rep_limit: 3`).
+- Never count by paging. Totals, shares and percentiles come from `run_sql` or `query_dashboard_metrics`.
+- Path IDs are UUIDs from a list tool, not names.
+- Tools marked `openWorldHint` (for example `run_dataset_evals`, `run_environment`, `run_prompt`) spend credits or call providers. `run_write_tool` can do anything a write tool can, so the same approval rules apply to it.
 
 ## Packages (verified October 2026)
 

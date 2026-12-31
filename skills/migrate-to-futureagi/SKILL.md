@@ -1,6 +1,6 @@
 ---
 name: migrate-to-futureagi
-description: Migrate an LLM app from another observability or eval platform (Langfuse, LangSmith, Braintrust, Arize/Phoenix, Raindrop, Helicone, OpenLLMetry) to Future AGI - scope the move, cut live tracing over without losing data, bring historical traces, datasets, prompts and evaluators across, and verify parity before decommissioning. Use when the user wants to switch to, move to, or evaluate replacing their current platform with Future AGI.
+description: Move an LLM app from Langfuse, LangSmith, Braintrust, Arize, Phoenix, Raindrop or Helicone to Future AGI - live tracing, old traces, datasets, prompts, evals, and proof that nothing got lost. Use to switch, migrate or replace the current platform.
 ---
 
 # Migrate to Future AGI

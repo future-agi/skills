@@ -1,11 +1,13 @@
 ---
 name: futureagi-evals
-description: Design, run and trust evaluations on Future AGI - pick metrics, choose between local metrics, Turing cloud evals, LLM-as-judge and custom templates, score datasets and experiments, run online evals on production traces, calibrate judges with annotation queues, and gate CI. Use when the user wants to evaluate, score, benchmark, regression-test or monitor the quality of an LLM app or agent with Future AGI, or mentions fi.evals, evaluate(), eval templates, eval tasks, experiments or annotation queues.
+description: Set up and run evals on Future AGI - metrics, LLM judges, datasets, experiments, scoring of live traffic, CI gates. Use to score, benchmark, compare variants or regression-test any LLM app, also a RAG bot, or for fi.evals, evaluate() and eval templates.
 ---
 
 # Future AGI evaluations
 
 Your job is to produce evidence someone can make a decision with: a metric set that matches the decision, evaluators you've checked against real examples, results that hold up when someone looks closely, and a way to keep measuring.
+
+**Another job?** Load that skill instead, if it is installed - a judge checked against people's labels: `futureagi-human-review`; alerts and dashboards: `futureagi-monitoring`.
 
 <!-- BEGIN shared/ground-rules.md (edit there, then run scripts/sync_shared.py) -->
 ## Ground rules
@@ -24,7 +26,7 @@ Your job is to produce evidence someone can make a decision with: a metric set t
 - choosing the evaluator for a metric (local metric, Turing template, LLM judge, custom template, composite) and the metric catalog: [references/choose-an-evaluator.md](references/choose-an-evaluator.md)
 - scoring a dataset or comparing prompt/model variants as experiments: [references/datasets-and-experiments.md](references/datasets-and-experiments.md)
 - scoring production traces continuously or backfilling with eval tasks: [references/online-evals.md](references/online-evals.md)
-- checking an LLM judge against human labels with annotation queues, and feeding corrections back: [references/judge-calibration.md](references/judge-calibration.md)
+- checking an LLM judge against human labels, and feeding corrections back: [references/judge-calibration.md](references/judge-calibration.md)
 - failing a pull request or release on eval results: [references/ci-gates.md](references/ci-gates.md)
 - credentials, MCP/SDK/REST access, packages, docs access: [references/platform.md](references/platform.md)
 
@@ -61,7 +63,7 @@ Don't default to an LLM judge. When two options trade off cost against fidelity,
 
 ### 4. Check every judge before trusting it
 
-Any model-graded evaluator, Turing or custom, has to agree with human labels on real examples before its scores can gate anything. A judge that's never been checked is a hypothesis. Use [references/judge-calibration.md](references/judge-calibration.md). Name each score after what it measures (`refund_policy_adherence`), not after how it's computed (`gpt_judge_2`). Keep one criterion per evaluator and keep names stable, because experiments are compared by name.
+Any model-graded evaluator, Turing or custom, has to agree with human labels on real examples before its scores can gate anything. A judge that's never been checked is a hypothesis. Use [references/judge-calibration.md](references/judge-calibration.md); the `futureagi-human-review` skill runs the labeling itself. Name each score after what it measures (`refund_policy_adherence`), not after how it's computed (`gpt_judge_2`). Keep one criterion per evaluator and keep names stable, because experiments are compared by name.
 
 ### 5. Run small, then run for real
 
@@ -74,7 +76,7 @@ Smoke-test on 3 to 5 rows and read every output and reason. Then run the full se
 
 ### 6. Make it continuous
 
-Close the loop the decision needs: a CI gate ([references/ci-gates.md](references/ci-gates.md)), an online eval task with alerts ([references/online-evals.md](references/online-evals.md)), or failing traces routed back into the dataset (the `futureagi-agent-improvement` skill). Report what you built, with links, and which decision it now supports.
+Close the loop the decision needs: a CI gate ([references/ci-gates.md](references/ci-gates.md)), an online eval task ([references/online-evals.md](references/online-evals.md)) with an alert (the `futureagi-monitoring` skill), or failing traces routed back into the dataset (the `futureagi-agent-improvement` skill). Report what you built, with links, and which decision it now supports.
 
 ## `evaluate()` essentials
 

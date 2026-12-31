@@ -1,11 +1,13 @@
 ---
 name: futureagi-prompts
-description: Manage prompts in Future AGI - migrate hardcoded prompts out of a codebase into versioned templates, fetch and compile them at runtime by label, commit and promote versions, link prompt versions to traces, and evaluate or optimize a prompt change. Use when the user wants prompt management, prompt versioning or labels (production/staging), to move prompts out of code, to edit or tune a prompt, or mentions fi.prompt, Prompt.get_template_by_name or the Prompt Workbench.
+description: Manage prompts in Future AGI - move them out of the code, version, label, release, roll back, fetch at runtime. Use for prompt versions, production or staging labels, editing or tuning one prompt, fi.prompt, get_template_by_name or the Prompt Workbench.
 ---
 
 # Future AGI prompt management
 
 Prompts in Future AGI are named **templates** with **versions** (draft, then committed) and **labels** (for example `Production` and `Staging`) that point at a version. Apps fetch a template by name and label at runtime, so promoting or rolling back a prompt is a label move, not a deploy.
+
+**Another job?** Load that skill instead, if it is installed - comparing prompt versions on a dataset: `futureagi-evals`; publishing agent skills: `futureagi-skills-registry`.
 
 <!-- BEGIN shared/ground-rules.md (edit there, then run scripts/sync_shared.py) -->
 ## Ground rules

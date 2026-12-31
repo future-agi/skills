@@ -1,11 +1,13 @@
 ---
 name: futureagi-simulate
-description: Test chat and voice agents before release with Future AGI simulations - simulated users (personas) running scenarios against your agent, scored by evals - on the platform or locally with agent-learning-kit, plus red-teaming and replays. Use when the user wants to test, stress-test, QA or red-team an agent with simulated conversations, personas or scenarios, run voice-agent test calls (Vapi, Retell, LiveKit), replay production conversations, or mentions fi.simulate, TestRunner, run tests or agent-learn.
+description: Test a chat or voice agent with simulated users on Future AGI before release - personas, scenarios, scored runs, replays of real conversations. Use for fake customers, stress tests, test calls, multi-turn tests, fi.simulate, TestRunner or agent-learn.
 ---
 
 # Future AGI simulation
 
 A simulation plays scripted or generated users (personas in scenarios) against the user's agent, records every conversation, and scores it with evals. Your job is to get from "we want to test the agent" to a repeatable run whose failures someone can act on.
+
+**Another job?** Load that skill instead, if it is installed - attacks on the agent: `futureagi-red-team`; callers with accents or noise: `futureagi-voice`; drafting test scenarios from real sessions, calls or issues, or getting the failing cases of a run to patch them yourself: `futureagi-epoch-auto-fix`.
 
 <!-- BEGIN shared/ground-rules.md (edit there, then run scripts/sync_shared.py) -->
 ## Ground rules
@@ -22,7 +24,7 @@ A simulation plays scripted or generated users (personas in scenarios) against t
 ## Use case specific references
 
 - platform simulations end to end (agents and versions, environments, scenarios, runs, calls, analytics) over MCP or the SDK, for chat and voice: [references/platform-simulation.md](references/platform-simulation.md)
-- local simulation, red-teaming and replays with `agent-learning-kit` (no platform or keys needed): [references/local-simulation.md](references/local-simulation.md)
+- local simulation and replays with `agent-learning-kit` (no platform or keys needed): [references/local-simulation.md](references/local-simulation.md)
 - credentials, MCP/SDK/REST access, packages, docs access: [references/platform.md](references/platform.md)
 
 ## Pick the path
@@ -32,7 +34,7 @@ A simulation plays scripted or generated users (personas in scenarios) against t
 | A voice agent on Vapi, Retell, Bland or LiveKit, or one reachable by phone | Platform voice simulation. The platform places the calls |
 | A chat agent the team wants to test, compare across versions, and share in the dashboard | Platform chat simulation. Your code answers through `TestRunner` |
 | A fast local loop, CI, no platform account, or code you can't expose | Local simulation with `agent-learn` / `fi.alk.simulate` |
-| Security or abuse testing (prompt injection, tool misuse, data exfiltration) | `agent-learn redteam` locally, then platform scenarios for the cases you find |
+| Security or abuse testing (prompt injection, tool misuse, data exfiltration) | The `futureagi-red-team` skill |
 | A failing production conversation you want to re-run against a fix | Replay: https://docs.futureagi.com/docs/environments/guides/import-evidence |
 | Only a prompt, no agent code yet | Prompt simulation from the Prompt Workbench: https://docs.futureagi.com/docs/environments/guides/run-a-simulation |
 
