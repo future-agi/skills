@@ -33,7 +33,7 @@ MCP mechanics that trip agents up:
 - `total_rows` can be a lower bound. Pass `allow_sampled: false` when you need an exact count.
 - `sampling_rate` on `create_eval_task` is a percentage from 1 to 100, not a fraction.
 - `get_error_cluster_overview` responses can exceed the MCP size limit. Start with `rep_limit: 3`.
-- Tools marked `openWorldHint` (for example `run_dataset_evals`, `run_simulation`, `test_evaluation`, `run_prompt`) spend credits or call providers.
+- Tools marked `openWorldHint` (for example `run_dataset_evals`, `run_environment`, `test_evaluation`, `run_prompt`) spend credits or call providers.
 
 ## Packages (verified October 2026)
 

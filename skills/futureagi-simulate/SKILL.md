@@ -21,7 +21,7 @@ A simulation plays scripted or generated users (personas in scenarios) against t
 
 ## Use case specific references
 
-- platform simulations end to end (agent definition, scenarios, personas, run tests, executions, analytics) over MCP or the SDK, for chat and voice: [references/platform-simulation.md](references/platform-simulation.md)
+- platform simulations end to end (agents and versions, environments, scenarios, runs, calls, analytics) over MCP or the SDK, for chat and voice: [references/platform-simulation.md](references/platform-simulation.md)
 - local simulation, red-teaming and replays with `agent-learning-kit` (no platform or keys needed): [references/local-simulation.md](references/local-simulation.md)
 - credentials, MCP/SDK/REST access, packages, docs access: [references/platform.md](references/platform.md)
 
@@ -51,7 +51,7 @@ Each scenario row pairs a persona with a situation and an expected outcome. Cove
 - **Messy users**: vague, angry, multi-intent, switching topics mid-conversation, non-native speakers. Voice adds interruptions and silence.
 - **Tool failure**: the tool returns an error or empty data, and the agent must not invent a result.
 
-State the **expected outcome** concretely ("issues refund ≤ $50 and confirms by email"), because evals score against it. Ten sharp rows beat a hundred generic ones. Generated scenarios (`no_of_rows`) are a starting point, so review them with the user.
+State the **expected outcome** concretely ("issues refund ≤ $50 and confirms by email"), because evals score against it. Ten sharp rows beat a hundred generic ones. Generated scenarios are a starting point, so review them with the user.
 
 ### 3. Choose evals that match the outcome
 
@@ -73,5 +73,5 @@ Group failed conversations by failure mode, quote the turn where each one went w
 | `from fi.simulate import SimulationSpec` | Spec and Runner live in `fi.alk.simulate`. `fi.simulate` still exports `TestRunner`, `AgentInput`, `AgentResponse`, `AgentWrapper`, `Scenario` and `Persona` |
 | Clicking Run on a chat run test and waiting | Chat run tests are driven by your code: `TestRunner().run_test(run_test_name=..., agent_callback=...)` |
 | Callback exceptions disappearing | The SDK reports a generic error to the dashboard. Log exceptions inside your callback |
-| Expecting `TestRunner` cloud mode to return results | It returns an empty `results` list. Read the execution on the platform (`get_test_execution`) |
-| Editing the agent and expecting a new version | Edits don't version it. Use `create_agent_version`, and pin the version in the run test |
+| Expecting `TestRunner` cloud mode to return results | It returns an empty `results` list. Read the execution on the platform (`list_test_executions`) |
+| Editing the agent and expecting a new version | Only the version engine makes one. Use `change_agent_version` (`create_environment_agent_version` for the agent an environment uses), then build or run from that version |

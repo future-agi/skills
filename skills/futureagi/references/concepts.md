@@ -28,9 +28,9 @@ description: The Future AGI object model - what each object is, how objects conn
 | Experiment | Prompt or agent × model variants run over one dataset and scored by the same evals | Dataset, prompt versions | MCP `create_experiment` |
 | Prompt template | Versions (draft, then committed) and labels (`Production`, `Staging`, ...) | Linked to traces by template attributes | `fi.prompt`; MCP `prompts` |
 | Knowledge base | Documents for grounding evals and agents | Evals, simulation agents | `fi.kb` |
-| Agent definition / version | The agent under simulation test (voice or text), and its frozen snapshots | Scenarios, run tests | MCP `agents`, `simulation` |
-| Persona / scenario | A simulated user, and a table of conversations (persona × situation × expected outcome) | Run tests | MCP `create_scenario` |
-| Run test / test execution | Agent version + scenarios + evals, and one attempt at running it | Analytics | MCP `run_simulation`, `get_test_execution` |
+| Agent / agent version | The agent under simulation test (voice or text), and its checked snapshots | Environments, runs | MCP `agents`, `simulation` |
+| Environment / scenario | A built test world for one agent, and its conversations (persona × situation × expected outcome) | Runs | MCP `create_environment_build`, `amend_environment_scenarios` |
+| Run / call | One run of an environment's scenarios against an agent version, and each conversation in it | Analytics | MCP `run_environment`, `list_run_calls`, `get_run_analytics` |
 | Optimization run | An optimizer searching prompt variants over a dataset column with evals | Dataset (Run Prompt column) | MCP `optimization`; `fi.opt` |
 | Annotation queue / label / score | Human review items, the rubric fields, and the recorded judgments | Traces, spans, dataset rows | `fi.queues`, `fi.annotations`; MCP `annotations` |
 | Error cluster | A grouped production failure with severity, status and fix layer, from the scanner or from evals | Traces | MCP `error_feed` |
