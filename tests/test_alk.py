@@ -29,10 +29,10 @@ check("evaluate signature", {"prompt", "engine", "model", "augment", "config", "
 missing = evaluate("no_such_metric_xyz", output="x")
 check("unknown local metric fails softly", missing.status == "failed" and missing.error)
 
-# A missing required input is NOT a failure: status completed, score 0.0, reason "Input validation failed".
+# A missing required input gives a failed result without a score since 0.3.9 (up to 0.3.8: completed, 0.0).
 invalid = evaluate("groundedness", output="Paris is the capital of France.", context=["Its capital is Paris."])
-check("missing input -> completed/0.0/'Input validation failed'",
-      invalid.status == "completed" and invalid.score == 0.0 and invalid.reason.startswith("Input validation failed"),
+check("missing input -> failed/None/'Input validation failed'",
+      invalid.status == "failed" and invalid.score is None and invalid.error.startswith("Input validation failed"),
       (invalid.status, invalid.score, invalid.reason[:60]))
 
 # The CI-gate snippet in ci-gates.md.

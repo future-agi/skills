@@ -5,7 +5,7 @@ description: Run simulations on the Future AGI platform over MCP or the SDK - ag
 
 # Platform simulation
 
-Docs hub: https://docs.futureagi.com/docs/simulation. Concepts: https://docs.futureagi.com/docs/simulation/concepts/understanding-simulation
+Docs hub: https://docs.futureagi.com/docs/environments. Concepts: https://docs.futureagi.com/docs/environments/concepts/understanding-environments
 
 ## Objects
 
@@ -54,17 +54,17 @@ asyncio.run(TestRunner().run_test(run_test_name="support-agent-chat",   # exact 
 - Keep conversation state keyed on `input.thread_id`. The callback is called once per turn.
 - Conversations end at the scenario's end condition, or after 50 turns.
 - Log exceptions yourself: the dashboard shows only a generic error.
-- Docs: https://docs.futureagi.com/docs/simulation/guides/run-chat-simulation and https://docs.futureagi.com/docs/simulation/reference/sdk-api
+- Docs: https://docs.futureagi.com/docs/environments/guides/run-a-simulation and https://docs.futureagi.com/docs/environments/quickstart
 
 ## Voice agents
 
-- Providers and limits: https://docs.futureagi.com/docs/simulation/reference/voice-providers. Calls are capped at 30 minutes, `livekit_max_concurrency` is at most 25, and voice runs are plan-gated.
+- Providers and limits: https://docs.futureagi.com/docs/environments/reference/supported-agents. Calls are capped at 30 minutes, `livekit_max_concurrency` is at most 25, and voice runs are plan-gated.
 - Running LiveKit agents from code needs `pip install "agent-learning-kit[livekit]"` and the user's own LiveKit deployment.
-- Call metrics (latency, interruptions, talk ratio): https://docs.futureagi.com/docs/simulation/reference/call-metrics
+- Call metrics (latency, interruptions, talk ratio): https://docs.futureagi.com/docs/environments/reference/call-metrics
 
 ## Reading results
 
 - Start with the analytics: completion counts (calls connected, or chats completed), system metrics, then the average per eval.
 - Then open the failed calls. Transcripts and recordings (voice) are per call.
-- Tool-call results appear only when `enable_tool_evaluation` is on: https://docs.futureagi.com/docs/simulation/guides/evaluate-tool-calls
+- Tool-call results appear only when `enable_tool_evaluation` is on: https://docs.futureagi.com/docs/environments/guides/add-evaluations
 - "Fix my agent" suggests fixes from failed calls: https://docs.futureagi.com/docs/environments/guides/run-epoch. Treat its suggestions as hypotheses and re-run to confirm.
