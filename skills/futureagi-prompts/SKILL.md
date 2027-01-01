@@ -60,7 +60,16 @@ with using_attributes(prompt_template="support-agent", prompt_template_label="Pr
 
 ## MCP tools
 
-`list_prompt_templates`, `get_prompt_template`, `list_prompt_versions`, `create_prompt_template`, `update_prompt_template`, `run_prompt` (costs credits) and `get_prompt_run`. Read each schema before calling it. `create_prompt_template` and `update_prompt_template` handle metadata (name, description, variables, folder, placeholders), not message content, commits or labels. Do those through the SDK or the Workbench. Changing a template changes what every app fetching that label receives, so get approval and say which label moves.
+Read each schema before calling it.
+
+- Read: `list_prompt_templates`, `get_prompt_template`, `list_prompt_versions`, `get_prompt_run`, `list_prompt_labels`.
+- New prompt with its text: `create_prompt_with_text`. `create_prompt_template` makes an empty one.
+- New text for an existing prompt: `run_prompt` with `is_run` false saves it without a model call. With `is_run` "prompt" it runs the version and costs credits.
+- Name, description or folder: `update_prompt_template`.
+- Default version: `set_default_prompt_version`. Apps that load the prompt by name, without a version or label, can get it at once (the SDK tries the `Production` label first), so ask the user before you change it.
+- `delete_prompt_template` deletes for good. Ask first.
+
+No MCP tool moves a label: use the SDK or the Workbench, get approval, and say which label moves. If the server lacks one of these tools, use the SDK or the Workbench for that step too.
 
 ## Rules
 
