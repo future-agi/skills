@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   skills:
-    runs-on: ${{ fromJSON(vars.CI_MACHINES || '"ubuntu-latest"') }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
@@ -33,7 +33,7 @@ jobs:
           test -L .claude/skills
 
   snippets:
-    runs-on: ${{ fromJSON(vars.CI_MACHINES || '"ubuntu-latest"') }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
