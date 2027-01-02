@@ -27,6 +27,7 @@ Add one only when the task is a distinct workflow that users ask for in its own 
 - `skills/<name>/SKILL.md` with the ground-rules markers (copy them from any existing skill) and a `## Use case specific references` list.
 - A row in the README skills table and in the routing table of the `futureagi` hub skill.
 - Trigger examples in `evals/triggers.jsonl`.
+- Its capabilities in `capabilities.json`, then `python3 scripts/capabilities.py`. A new reference in an existing skill needs this step too.
 
 ## Testing a skill with an agent
 

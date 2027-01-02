@@ -1,11 +1,11 @@
 ---
 name: futureagi-tracing-python-frameworks
-description: Every Python traceAI instrumentor - framework signal, PyPI package, import, and instrument call, with publish status as of October 2026.
+description: The common Python traceAI instrumentors - framework signal, PyPI package, import and instrument call, as of January 2027 - and where to find the others.
 ---
 
 # Python instrumentors
 
-Unless a row says otherwise, the call is `from <module> import <Class>; <Class>().instrument(tracer_provider=trace_provider)`. Match the import at the AI call site. If the installed package's README disagrees with this table, the README wins.
+These are the common packages, not all of them. For a library without a row, see [below](#a-library-without-a-row). Unless a row says otherwise, the call is `from <module> import <Class>; <Class>().instrument(tracer_provider=trace_provider)`. Match the import at the AI call site. If the installed package's README disagrees with this table, the README wins.
 
 ## Model providers
 
@@ -20,27 +20,28 @@ Unless a row says otherwise, the call is `from <module> import <Class>; <Class>(
 | `groq` | `traceAI-groq` | `traceai_groq` | `GroqInstrumentor` |
 | `cohere` | `traceAI-cohere` | `traceai_cohere` | `CohereInstrumentor` |
 | `together` | `traceAI-together` | `traceai_together` | `TogetherInstrumentor` |
-| `fireworks` | `traceAI-fireworks` | `traceai_fireworks` | `FireworksInstrumentor` |
+| `openai` client with a Fireworks `base_url` (not the native `fireworks` SDK) | `traceAI-fireworks` | `traceai_fireworks` | `FireworksInstrumentor` |
 | `cerebras` | `traceAI-cerebras` | `traceai_cerebras` | `CerebrasInstrumentor` |
 | DeepSeek client | `traceAI-deepseek` | `traceai_deepseek` | `DeepSeekInstrumentor` |
 | xAI client | `traceAI-xai` | `traceai_xai` | `XAIInstrumentor` |
 | `ollama` | `traceAI-ollama` | `traceai_ollama` | `OllamaInstrumentor` |
-| `vllm` | `traceAI-vllm` | `traceai_vllm` | `VLLMInstrumentor` |
+| `openai` client calling a vLLM server (not native `vllm.LLM`) | `traceAI-vllm` | `traceai_vllm` | `VLLMInstrumentor(vllm_base_urls=["host:port"])`. The default matches only `localhost:8000` |
 | `huggingface_hub` | `traceAI-huggingface` | `traceai_huggingface` | `HuggingFaceInstrumentor` |
 | `litellm` | `traceAI-litellm` | `traceai_litellm` | `LiteLLMInstrumentor` (instrument before importing `completion`) |
 | `portkey_ai` | `traceAI-portkey` | `traceai_portkey` | `PortkeyInstrumentor` |
+| `openai` client with MiniMax's `base_url` | `traceAI-minimax` | `traceai_minimax` | `MiniMaxInstrumentor` |
 
 ## Agent and orchestration frameworks
 
 | Code imports | Install | Module | Instrument with |
 | --- | --- | --- | --- |
-| `langchain`, `langchain_core`, `langgraph` | `traceAI-langchain` | `traceai_langchain` | `LangChainInstrumentor` (also `LangGraphInstrumentor`) |
+| `langchain`, `langchain_core`, `langgraph` | `traceAI-langchain` | `traceai_langchain` | `LangChainInstrumentor` covers both LangChain and LangGraph. `LangGraphInstrumentor` is a deprecated no-op, so don't use it |
 | `llama_index` | `traceAI-llamaindex` | `traceai_llamaindex` | `LlamaIndexInstrumentor` |
 | `agents` (OpenAI Agents SDK) | `traceAI-openai-agents` | `traceai_openai_agents` | `OpenAIAgentsInstrumentor` |
 | `claude_agent_sdk` | `traceai-claude-agent-sdk` | `traceai_claude_agent_sdk` | `ClaudeAgentInstrumentor` |
 | `google.adk` | `traceAI-google-adk` | `traceai_google_adk` | `GoogleADKInstrumentor` |
 | `crewai` | `traceAI-crewai` | `traceai_crewai` | `CrewAIInstrumentor` |
-| `autogen` / `autogen_agentchat` | `traceAI-autogen` | `traceai_autogen` | `AutogenInstrumentor` |
+| `autogen_agentchat` (AgentChat ≥ 0.4; legacy `autogen` isn't covered) | `traceAI-autogen` | `traceai_autogen` | `AutogenInstrumentor` |
 | `smolagents` | `traceAI-smolagents` | `traceai_smolagents` | `SmolagentsInstrumentor` |
 | `pydantic_ai` | `traceai-pydantic-ai` | `traceai_pydantic_ai` | `PydanticAIInstrumentor`, or `instrument_pydantic_ai(tp)` |
 | `dspy` | `traceAI-DSPy` | `traceai_dspy` | `DSPyInstrumentor` |
@@ -48,8 +49,9 @@ Unless a row says otherwise, the call is `from <module> import <Class>; <Class>(
 | `instructor` | `traceAI-instructor` | `traceai_instructor` | `InstructorInstrumentor` |
 | `guardrails` | `traceAI-guardrails` | `traceai_guardrails` | `GuardrailsInstrumentor` |
 | `mcp` (client or server) | `traceAI-mcp` | `traceai_mcp` | `MCPInstrumentor` |
-| `agno` | `traceai-agno` | `traceai_agno` | `configure_agno_tracing(tracer_provider=tp)`, called before importing agno |
-| `beeai_framework` | `traceai-beeai` | `traceai_beeai` | `configure_beeai_tracing(tracer_provider=tp)` |
+| `a2a` (`a2a-sdk` below 2) | `traceAI-a2a` | `traceai_a2a` | `A2AInstrumentor` |
+| `agno` | `traceai-agno[agno]` | `traceai_agno` | `configure_agno_tracing(tracer_provider=tp)`, called before importing agno |
+| `beeai_framework` | `traceai-beeai[beeai]` | `traceai_beeai` | `configure_beeai_tracing(tracer_provider=tp)` |
 | `strands` | `traceai-strands` | `traceai_strands` | `configure_strands_tracing(tracer_provider=tp)` |
 
 ## Voice
@@ -57,9 +59,11 @@ Unless a row says otherwise, the call is `from <module> import <Class>; <Class>(
 | Code imports | Install | Module | Instrument with |
 | --- | --- | --- | --- |
 | `livekit.agents` | `traceAI-livekit` | `traceai_livekit` | `register(..., set_global_tracer_provider=True)`, then `enable_fi_attribute_mapping()` |
-| `pipecat` | `traceAI-pipecat` | `traceai_pipecat` | `register(..., set_global_tracer_provider=True)`, then `enable_fi_attribute_mapping()` |
+| `pipecat` | `traceAI-pipecat` plus `pipecat-ai[tracing]` | `traceai_pipecat` | `register(..., set_global_tracer_provider=True)`, then `enable_fi_attribute_mapping()`, **and** `PipelineTask(..., enable_tracing=True)` |
 
-## Vector stores (retriever spans)
+## Vector stores (database spans)
+
+These emit database-operation spans (`db.*` attributes, result counts and IDs). They aren't retriever spans and don't carry the retrieved text, so RAG evals can't map to them.
 
 | Code imports | Install | Module | Instrumentor |
 | --- | --- | --- | --- |
@@ -73,13 +77,16 @@ Unless a row says otherwise, the call is `from <module> import <Class>; <Class>(
 | `pymongo` (vector search) | `traceAI-mongodb` | `traceai_mongodb` | `MongoDBInstrumentor` |
 | `redis` (vector search) | `traceAI-redis` | `traceai_redis` | `RedisInstrumentor` |
 
-## Not published yet
+## Not a traceAI package
 
-`traceAI-a2a` and `traceAI-minimax` exist in source but aren't on PyPI. The `traceai` one-line installer isn't published, and the PyPI name `traceai` belongs to an unrelated project. Use manual FITracer spans, or install from the traceAI repo only if the user accepts that.
+The PyPI name `traceai` belongs to an unrelated project. Never install it.
+
+## A library without a row
+
+Look for its package before you write manual spans: there are many more in [python/frameworks](https://github.com/future-agi/traceAI/tree/main/python/frameworks). The README in the library's folder has the install line and the call. Most names are `traceAI-<library>`; check that the package is on PyPI. Only when there is none, use manual FITracer spans.
 
 ## Combining instrumentors
 
-Instrument the highest-level framework the app uses (for example LangChain), and add provider instrumentors only for calls made outside that framework. Instrument vector stores when retrieval quality matters, because retriever spans are what RAG evals map to.
+Instrument the highest-level framework the app uses (for example LangChain), and add provider instrumentors only for calls made outside that framework. For RAG evaluation, you need a **retriever** span that carries the retrieved documents. Framework instrumentors (LangChain, LlamaIndex) produce one, or you can add a manual FITracer span with `fi_span_kind=FiSpanKindValues.RETRIEVER`. Vector-store instrumentors add database latency and volume on top of that.
 
-Source: https://github.com/future-agi/traceAI/tree/main/python/frameworks
 Docs: https://docs.futureagi.com/docs/sdk/tracing/instrumentors (some class names there are wrong; this table matches the code)

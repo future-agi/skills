@@ -13,11 +13,16 @@ description: Pick the evaluator type for a metric - local metric, Turing cloud t
 | Similarity to a reference answer (BLEU, ROUGE, Levenshtein, embeddings) | Local metric | Cheap. Only valid when a reference truly exists |
 | RAG grounding or retrieval quality | Local RAG metric first, Turing `groundedness`/`context_adherence` when you need a stronger judge | Local ones are fast enough to run on every row |
 | Agent tool use or trajectory | Local `function_call_accuracy`, `tool_selection_accuracy`, `trajectory_score`, `step_efficiency` | Scores the structure of the agent's run, not the wording |
-| Safety, tone, bias, PII, prompt injection | Turing template (`toxicity`, `pii`, `prompt_injection`, `bias_detection`, ...) | Tuned judges, and the same names work in Protect |
+| Safety, tone, bias, PII, prompt injection | Turing template (`toxicity`, `pii`, `prompt_injection`, `bias_detection`, ...) | Tuned cloud judges. Protect accepts only `toxicity`, `bias_detection`, `prompt_injection` and `data_privacy_compliance`, so don't pass `pii`, `tone` or other template names to Protect |
 | A product-specific rubric | Custom LLM judge (`evaluate(prompt=..., engine="llm")`), then promote it to a platform template once it's calibrated | You own the rubric; the platform version can run online and on datasets |
 | Several criteria rolled into one release score | Composite eval | Weighted roll-up you can still break down |
 
-## Local metrics (offline, `agent-learning-kit`)
+## Local metrics (in-process, `agent-learning-kit`)
+
+"Local" means the metric runs in your process. It doesn't always mean offline:
+
+- `contains_valid_link` sends an HTTP HEAD request to the first URL it finds. Use `contains_link` for an offline syntax check.
+- Some metrics need optional extras, and cached model or NLTK assets, to run offline.
 
 Run `python -c "from fi.evals.local.registry import get_registry as g; print(sorted(g().list_metrics()))"` to get the live list. As of 0.3.4 there are 72, including:
 
@@ -59,8 +64,8 @@ Common ones include `groundedness`, `context_adherence`, `context_relevance`, `c
 
 Promote a calibrated judge into a template so it can run on datasets, on traces (online), and in the UI.
 
-- MCP `create_eval_template` takes `eval_type` `llm` | `code` | `agent`, `output_type` `pass_fail` | `percentage` | `deterministic`, `instructions` with `{{variable}}` placeholders (`template_format` `mustache` or `jinja`), `model`, and an optional `pass_threshold` and `few_shot_examples`.
-- Always run `test_evaluation` on a handful of known-good and known-bad inputs before attaching the template anywhere.
+- MCP `create_eval_template` takes `eval_type` `llm` | `code` | `agent`, `output_type` `pass_fail` | `percentage` | `deterministic`, `instructions` with `{{variable}}` placeholders (`template_format` `mustache` or `jinja`), `model`, and an optional `pass_threshold`. Examples for the judge go into `instructions`; `few_shot_examples` exists only on older servers.
+- Always try it on a handful of known-good and known-bad inputs before attaching the template anywhere; each call is billed. Before you save it: `test_evaluation` with the whole definition (`criteria`, `output_type`, `required_keys`, and the inputs in `config.mapping`). After you save it: `run_evaluation` with `template_id` and `mapping`. A server without `run_evaluation` runs a saved one with `test_evaluation` (`template_id`, `name`, `output_type` and the texts in `config.mapping`).
 - `code` templates suit deterministic checks that need platform data. `agent` templates can call tools or knowledge bases.
 - Docs: https://docs.futureagi.com/docs/evaluation/guides/custom-evals
 
@@ -68,5 +73,5 @@ Promote a calibrated judge into a template so it can run on datasets, on traces 
 
 - **Composite evals** roll several templates into one weighted score: https://docs.futureagi.com/docs/evaluation/concepts/composite-evals
 - **Ground truth** grades against an uploaded reference set: https://docs.futureagi.com/docs/evaluation/concepts/ground-truth
-- **Error localization** (`error_localizer: true`) points at the part of the output that failed. Turn it on while you're debugging an evaluator: https://docs.futureagi.com/docs/evaluation/concepts/error-localization
+- **Error localization** points at the part of the output that failed. Turn it on in the app while you're debugging an evaluator; only older MCP servers have an input for it (`error_localizer`): https://docs.futureagi.com/docs/evaluation/concepts/error-localization
 - **Bring your own judge model**: https://docs.futureagi.com/docs/evaluation/guides/custom-models

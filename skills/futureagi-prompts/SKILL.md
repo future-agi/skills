@@ -1,18 +1,20 @@
 ---
 name: futureagi-prompts
-description: Manage prompts in Future AGI - migrate hardcoded prompts out of a codebase into versioned templates, fetch and compile them at runtime by label, commit and promote versions, link prompt versions to traces, and evaluate or optimize a prompt change. Use when the user wants prompt management, prompt versioning or labels (production/staging), to move prompts out of code, to edit or tune a prompt, or mentions fi.prompt, Prompt.get_template_by_name or the Prompt Workbench.
+description: Manage prompts in Future AGI - move them out of the code, version, label, release, roll back, fetch at runtime. Use for prompt versions, production or staging labels, editing or tuning one prompt, fi.prompt, get_template_by_name or the Prompt Workbench.
 ---
 
 # Future AGI prompt management
 
 Prompts in Future AGI are named **templates** with **versions** (draft, then committed) and **labels** (for example `Production` and `Staging`) that point at a version. Apps fetch a template by name and label at runtime, so promoting or rolling back a prompt is a label move, not a deploy.
 
+**Another job?** Load that skill instead, if it is installed - comparing prompt versions on a dataset: `futureagi-evals`; publishing agent skills: `futureagi-skills-registry`.
+
 <!-- BEGIN shared/ground-rules.md (edit there, then run scripts/sync_shared.py) -->
 ## Ground rules
 
 - **Installed code beats this skill, and this skill beats stale docs.** Before writing code against a Future AGI SDK, confirm the names against the installed package (import it, read `help()`), or fetch the current docs page. `references/platform.md` explains how.
 - **Retired packages.** `ai-evaluation`, `agent-opt` and `agent-simulate` are retired. Install `agent-learning-kit` instead; it keeps the same `fi.evals`, `fi.opt` and `fi.simulate` imports. Many docs pages still show the old `pip install` lines, so translate them rather than copying them.
-- **One `fi` distribution per environment.** `futureagi` (prompts, datasets, knowledge bases, annotation queues) and `agent-learning-kit` (evals, Protect, simulate, optimize) both ship `fi/utils`. Installing both into one environment breaks whichever was installed first. Keep them in separate environments (for example the app and the eval/CI job), or use the MCP server or REST API for the other side.
+- **One `fi` distribution per environment.** `futureagi` (prompts, datasets, knowledge bases, annotation queues) and `agent-learning-kit` (evals, Protect, simulate, optimize) both install into the `fi` package. Up to `agent-learning-kit` 0.3.8 they overwrite each other's files, so one of them breaks; from 0.3.9 on they share none. Keep them in separate environments (for example the app and the eval/CI job), or use the MCP server or REST API for the other side.
 - **Secrets stay out of the transcript.** Credentials are `FI_API_KEY` and `FI_SECRET_KEY`, and `FI_BASE_URL` is needed only for self-hosted instances. Check whether a key is set by name (`[ -n "$FI_API_KEY" ]`, or grep env files for the variable name). Never print a value, read one back, or ask the user to paste one into chat.
 - **Data access order.** Use the Future AGI MCP tools when they're connected (call `whoami` first to confirm the org and workspace). Fall back to the SDK, then to the REST API.
 - **Spend and shared state need a yes.** Get explicit approval before anything that uses model credits or changes what teammates see: running evals, prompts, simulations or optimizations; turning on continuous eval tasks; creating, updating or deleting shared objects.
@@ -58,7 +60,16 @@ with using_attributes(prompt_template="support-agent", prompt_template_label="Pr
 
 ## MCP tools
 
-`list_prompt_templates`, `get_prompt_template`, `list_prompt_versions`, `create_prompt_template`, `update_prompt_template`, `run_prompt` (costs credits) and `get_prompt_run`. Read each schema before calling it. Creating and updating templates changes what every app fetching that label receives, so get approval and say which label moves.
+Read each schema before calling it.
+
+- Read: `list_prompt_templates`, `get_prompt_template`, `list_prompt_versions`, `get_prompt_run`, `list_prompt_labels`.
+- New prompt with its text: `create_prompt_with_text`. `create_prompt_template` makes an empty one.
+- New text for an existing prompt: `run_prompt` with `is_run` false saves it without a model call. With `is_run` "prompt" it runs the version and costs credits.
+- Name, description or folder: `update_prompt_template`.
+- Default version: `set_default_prompt_version`. Apps that load the prompt by name, without a version or label, can get it at once (the SDK tries the `Production` label first), so ask the user before you change it.
+- `delete_prompt_template` deletes for good. Ask first.
+
+No MCP tool moves a label: use the SDK or the Workbench, get approval, and say which label moves. If the server lacks one of these tools, use the SDK or the Workbench for that step too.
 
 ## Rules
 

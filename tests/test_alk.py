@@ -29,10 +29,10 @@ check("evaluate signature", {"prompt", "engine", "model", "augment", "config", "
 missing = evaluate("no_such_metric_xyz", output="x")
 check("unknown local metric fails softly", missing.status == "failed" and missing.error)
 
-# A missing required input is NOT a failure: status completed, score 0.0, reason "Input validation failed".
+# A missing required input gives a failed result without a score since 0.3.9 (up to 0.3.8: completed, 0.0).
 invalid = evaluate("groundedness", output="Paris is the capital of France.", context=["Its capital is Paris."])
-check("missing input -> completed/0.0/'Input validation failed'",
-      invalid.status == "completed" and invalid.score == 0.0 and invalid.reason.startswith("Input validation failed"),
+check("missing input -> failed/None/'Input validation failed'",
+      invalid.status == "failed" and invalid.score is None and invalid.error.startswith("Input validation failed"),
       (invalid.status, invalid.score, invalid.reason[:60]))
 
 # The CI-gate snippet in ci-gates.md.
@@ -56,6 +56,10 @@ if not has_nli:
         check("embedding_similarity without [embeddings] raises ImportError (documented)", False)
     except ImportError:
         check("embedding_similarity without [embeddings] raises ImportError (documented)", True)
+
+# A non-Turing model selects the LLM engine, which needs an explicit prompt= rubric (no provider call is made).
+judge = evaluate("contains", output="abc", model="gemini/gemini-2.5-flash")
+check("llm engine without prompt= fails", judge.status == "failed" and "prompt" in (judge.error or ""), judge.error)
 
 # --- local metric catalog named in futureagi-evals/references/choose-an-evaluator.md
 from fi.evals.local.registry import get_registry  # noqa: E402
@@ -149,5 +153,9 @@ if exe:
     for cmd in ["doctor", "run", "eval", "redteam", "optimize", "compare", "baseline", "report", "replay",
                 "shrink", "promote-to-regression", "init", "harness"]:
         check(f"agent-learn {cmd}", cmd in out)
+
+if exe:
+    base_help = subprocess.run([exe, "baseline", "--help"], capture_output=True, text=True, timeout=120).stdout
+    check("agent-learn baseline creates a baseline from one result", "baseline" in base_help.lower() and "-o" in base_help)
 
 done()

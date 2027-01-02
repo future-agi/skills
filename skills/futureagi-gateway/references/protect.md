@@ -7,7 +7,7 @@ description: Add runtime guardrails - choose gateway guardrail rules or the Prot
 
 These are two separate surfaces, and `protect()` doesn't read the dashboard's guardrail configuration.
 
-- **Traffic goes through the gateway**: use gateway guardrail rules (Gateway → Guardrails → Rules). They apply to every request without code changes. Pre-stage rules block before the model runs; post-stage rules check output but can't stop a stream that has already been sent. Docs: https://docs.futureagi.com/docs/command-center/features/guardrails
+- **Traffic goes through the gateway**: use gateway guardrail rules (Gateway → Guardrails → Rules). They apply to every request without code changes. Pre-stage rules block before the model runs. Post-stage rules check the output; on streams they can only stop the remaining chunks, and only when `guardrails.streaming` is enabled. Text already delivered can't be recalled. Docs: https://docs.futureagi.com/docs/command-center/features/guardrails
 - **No gateway**, or you need a check at a specific point in the code (a tool argument, retrieved text, a final answer): use the Protect SDK. Docs: https://docs.futureagi.com/docs/protect
 
 ## Protect SDK
@@ -33,14 +33,17 @@ Signature: `protect(inputs: str | list[str], protect_rules: list[dict], action=.
 
 - **Allowed `metric` values**: `toxicity`, `bias_detection`, `prompt_injection` and `data_privacy_compliance` (PII). `content_moderation` and `security` are deprecated but still accepted. Anything else raises an error, including `bias`, `sexist` and `pii`, which one docs page lists.
 - **Rule keys**: `metric` (required) and an optional per-rule `action`. Putting `contains`, `type` or `reason` inside a rule raises `SDKException`.
-- **Result**: `status` (`passed` or `failed`), `failed_rule` (always a **list**, empty when the input passes), `messages` (the action text, or the input when it passes), `reasons`, `completed_rules`, `uncompleted_rules` and `time_taken` (seconds).
+- **Result**:
+  - Standard mode returns `status` (`passed` or `failed`), `failed_rule` (a list, empty on a pass), `messages` (the action text, or the input on a pass), `reasons`, `completed_rules`, `uncompleted_rules` and `time_taken` (seconds).
+  - Flash mode (`use_flash=True`) returns `failed_rule` as `"ProtectFlash"` or `None`, and `status` can also be `error` when no result came back.
+  - Branch on the mode, or normalize the shape, before reading these fields.
 - **Keys must be in the environment.** Passing `fi_api_key=` and `fi_secret_key=` to `Protect()` doesn't help: it fails without the env vars, and when they're set the env vars win.
 - **Use Protect with platform keys** (`FI_*`), not gateway keys.
-- **Know the install cost.** `agent-learning-kit` is a heavy runtime dependency (LiteLLM, agent SDKs, OpenTelemetry), and it can't share an environment with `futureagi`. If the app already fetches prompts with `futureagi`, prefer gateway guardrails over adding Protect to the app process.
+- **Know the install cost.** `agent-learning-kit` is a heavy runtime dependency (LiteLLM, agent SDKs, OpenTelemetry), and up to 0.3.8 it and `futureagi` overwrite each other's files, so keep them apart. If the app already fetches prompts with `futureagi`, prefer gateway guardrails over adding Protect to the app process.
 
 ## Sharp edges
 
-- With `use_flash=True` and a single string input, a pass returns `inputs[0]`, which is the string's first character. Pass a list, or ignore `messages` when the status is `passed`.
+- With `use_flash=True`, a pass returns `inputs[0]` as `messages`, which for a string is its first character. Passing a list raises `ValidationError`. Keep the input a string, and use your original input when the status is `passed`; ignore `messages`.
 - `timeout` doesn't strictly bound wall-clock time, because worker threads finish before the call returns. Put your own deadline around it on latency-critical paths.
 - Every call is a network round trip. Decide whether the app should **fail open** (allow the input) or **fail closed** (block it) when Protect errors or times out, and make that choice explicit in the code and in your summary.
 

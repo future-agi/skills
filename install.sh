@@ -17,8 +17,8 @@
 #   --list          List the available skills and exit.
 #   -h, --help      Show this help.
 #
-# Existing non-symlink directories are never deleted: a skill directory that
-# already exists and was not created by this script is left in place.
+# A skill directory or link that was not created by this script is left in place.
+# Copies made by this script are replaced on the next run, local edits included.
 
 set -euo pipefail
 
@@ -53,6 +53,10 @@ wanted() {
   return 1
 }
 
+for name in "${only[@]:-}"; do
+  [[ -z "$name" || -f "$SKILLS_SRC/$name/SKILL.md" ]] || { echo "error: no skill named '$name' (try --list)" >&2; exit 1; }
+done
+
 canonical_dir="$scope_root/.agents/skills"
 mkdir -p "$canonical_dir"
 installed=0
@@ -64,6 +68,11 @@ for skill_path in "$SKILLS_SRC"/*/; do
   dest="$canonical_dir/$name"
 
   if [[ -L "$dest" ]]; then
+    # Replace our own link or a broken one; leave a link to somebody else's folder alone.
+    if [[ -e "$dest" && ! "$dest" -ef "$skill_path" ]]; then
+      echo "skip    $dest links to $(readlink "$dest"), not to this repository" >&2
+      continue
+    fi
     rm -f "$dest"
   elif [[ -d "$dest" ]]; then
     if [[ -f "$dest/$MARKER" ]]; then
@@ -85,9 +94,6 @@ for skill_path in "$SKILLS_SRC"/*/; do
   installed=$((installed + 1))
 done
 
-for name in "${only[@]:-}"; do
-  [[ -z "$name" || -d "$SKILLS_SRC/$name" ]] || echo "warning: no skill named '$name' (try --list)" >&2
-done
 
 agent_dir_for() {
   case "$1" in
@@ -106,7 +112,7 @@ for agent in "${agents[@]:-}"; do
   agent_dir="$(agent_dir_for "$agent")"
   [[ -n "$agent_dir" ]] || continue
   target="$scope_root/$agent_dir/skills"
-  if [[ -L "$target" ]]; then
+  if [[ -L "$target" && ( ! -e "$target" || "$target" -ef "$canonical_dir" ) ]]; then
     rm -f "$target"
   elif [[ -d "$target" ]]; then
     # The agent already has its own skills directory: link each skill into it.
@@ -124,7 +130,7 @@ for agent in "${agents[@]:-}"; do
     continue
   fi
   mkdir -p "$scope_root/$agent_dir"
-  ln -s "$canonical_dir" "$target"
+  ln -s "../.agents/skills" "$target"   # relative, so that it survives a commit or a moved project
   echo "aliased $target -> $canonical_dir"
 done
 

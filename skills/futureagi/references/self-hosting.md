@@ -32,7 +32,7 @@ Running the installer, or a Helm install, is a real infrastructure change. Confi
 | Client | Setting |
 | --- | --- |
 | traceAI / OTLP | `FI_BASE_URL=http://localhost:4318` (the collector). From other machines, put a reverse proxy in front of the collector and use `FI_COLLECTOR_PUBLIC_URL` |
-| Evals, Protect, prompts, datasets (SDKs) | The API origin: `http://localhost:8000` by default. If the same process also traces, pass `fi_base_url=` explicitly on the API clients |
+| Evals, Protect, prompts, datasets (SDKs) | The API origin: `http://localhost:8000` by default. If the same process also traces, keep `FI_BASE_URL` here (Protect ignores `fi_base_url=`) and give the tracer the collector with `FI_TRACES_URL=http://localhost:4318` (`fi-instrumentation-otel` 1.5.0 or later) |
 | MCP | `<api-origin>/mcp` |
 | Gateway | `http://localhost:8090/v1` for OpenAI-style clients, the bare origin for `agentcc` |
 

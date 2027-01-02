@@ -13,7 +13,7 @@ Future AGI never triggers your pipeline. Your CI calls the SDK. Put evals in the
 | --- | --- |
 | Fast, deterministic, free checks on every PR | Local metrics through `evaluate()` in pytest |
 | Model-graded checks with history across versions in the platform | `Evaluator.evaluate_pipeline` and `get_pipeline_results` |
-| Agent behavior (multi-turn, tools, red-team) as a release check | `agent-learn` suites and manifests with JUnit or SARIF output |
+| Agent behavior (multi-turn, tools) as a release check | `agent-learn` suites and manifests with JUnit or SARIF output |
 
 ## 1. pytest with `evaluate()`
 
@@ -30,7 +30,7 @@ def test_replies_match_schema(rows, reply_schema):   # rows: fixture loading a f
     assert rate >= 0.98, f"schema pass rate {rate:.0%} < 98%"
 ```
 
-Check the metric's input names with `get_registry().create(name, {}).input_model.model_fields` before you write the gate. A misnamed input scores 0.0 with "Input validation failed" rather than raising an error.
+Check the metric's input names with `get_registry().create(name, {}).input_model.model_fields` before you write the gate. A misnamed input raises no error: from 0.3.9 its result has `status="failed"` and no score, and up to 0.3.8 it scores 0.0 with "Input validation failed" as the reason. The `broken` line above catches both.
 
 - Use thresholds taken from the current baseline (for example, baseline minus an agreed tolerance), not aspirational ones.
 - Print the failing rows' reasons in the assertion message so the PR author can act without rerunning.
@@ -39,17 +39,17 @@ Check the metric's input names with `get_registry().create(name, {}).input_model
 
 ## 2. Platform-tracked pipeline runs
 
-`Evaluator().evaluate_pipeline(project_name=..., version=..., eval_data=[{"eval_template", "model_name", "inputs": {col: [values]}}])` submits a versioned run, and `get_pipeline_results(project_name=..., versions=[...])` reads it back for comparison. Poll until it's complete, then gate on the comparison and post the table as a PR comment. The docs page above has a full GitHub Actions example. Swap in `agent-learning-kit` where it says `ai-evaluation`.
+`Evaluator().evaluate_pipeline(project_name=..., version=..., eval_data=[{"eval_template": "tone", "model_name": "turing_flash", "inputs": {"output": [reply]}}])` submits a versioned run, and `get_pipeline_results(project_name=..., versions=[...])` reads it back for comparison. Poll until it's complete, then gate on the comparison and post the table as a PR comment. The docs page above has a full GitHub Actions example. Swap in `agent-learning-kit` where it says `ai-evaluation`.
 
 ## 3. `agent-learn` release gates
 
-ALK runs suites, simulations and red-team manifests locally, and emits `--junit`, `--sarif` or `--markdown` for CI annotations:
+ALK runs suites and simulations locally, and emits `--junit`, `--sarif` or `--markdown` for CI annotations:
 
 - `agent-learn init --preset ci` scaffolds a CI preset.
 - `agent-learn eval <suite.json>` runs an eval suite.
 - `agent-learn run <manifest.json>` runs a simulation manifest (`--no-eval` to skip scoring).
-- `agent-learn redteam <manifest.json>` runs a red-team pass.
-- `agent-learn compare` and `agent-learn baseline` compare against a stored baseline.
+- Don't gate on `agent-learn redteam` (0.3.9): it doesn't test your agent. Use the `futureagi-red-team` skill.
+- `agent-learn baseline <result.json> -o <baseline.json>` creates a baseline from one run's results. `agent-learn compare <baseline.json> <current.json>` runs the regression comparison.
 - `agent-learn doctor` checks the local setup (it runs offline).
 
 Run `agent-learn <command> --help` for flags. Manifests list `required_env`; in CI, set real provider keys only for the agents that need them.

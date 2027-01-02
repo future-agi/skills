@@ -20,7 +20,7 @@ Record how you sampled. If tracing captures the user's feedback or an outcome si
 
 For each trace, write one or two lines on what went wrong, in behavioral terms: "quoted a refund window of 60 days; policy says 30", "called `search` three times with the same query", "answered in English to a Spanish user". Don't name root causes yet.
 
-The user's own judgment counts most here. Offer to put the sample in an annotation queue (the `futureagi-evals` skill's judge-calibration reference) so domain experts write the notes. You can pre-fill your observations, but the user decides pass or fail.
+The user's own judgment counts most here. Offer to put the sample in an annotation queue (the `futureagi-human-review` skill) so domain experts write the notes. Show your own observations in the chat, never as answers in the queue: those are stored as human labels.
 
 ## 3. Cluster into failure modes
 
@@ -33,7 +33,7 @@ Label every sampled trace with its modes (a trace can have several), then rank:
 | Mode | Count in sample | Est. share of traffic | Severity | Fix layer |
 | --- | --- | --- | --- | --- |
 
-Estimate the share only from the random half of the sample, never the biased half. Check the top modes at scale with `search_traces` filters or a quick online eval over a historical window, after approval.
+Estimate the share only from the random half of the sample, never the biased half. Check the top modes at scale with a count (the `futureagi-sql-analytics` skill) or a quick online eval over a historical window, after approval.
 
 ## 5. Decide what to fix and how to measure it
 

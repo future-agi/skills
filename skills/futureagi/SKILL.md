@@ -1,6 +1,6 @@
 ---
 name: futureagi
-description: Work with the Future AGI platform for building, evaluating, observing and improving LLM apps and agents - tracing (traceAI), evaluations, datasets and experiments, prompt management, simulation, optimization, Protect guardrails, the Agent Command Center gateway, error feed, and the Future AGI MCP server. Use when a task mentions Future AGI, FutureAGI, futureagi.com, traceAI, fi.evals, agent-learning-kit/ALK, or Agent Command Center; to look up Future AGI docs or concepts; to connect the Future AGI MCP server; or for any AI-quality task (observability, evals, simulation, guardrails, prompt optimization) in a project that uses Future AGI. Start here when unsure which Future AGI skill applies.
+description: Start here for Future AGI when no other futureagi-* skill fits - connect the MCP server, install skills, look up docs and concepts, choose between products. Use for questions about futureagi.com, traceAI or agent-learning-kit, or to set it up in a repo.
 ---
 
 # Future AGI
@@ -12,7 +12,7 @@ Future AGI is an open-source (Apache 2.0) platform for the whole reliability loo
 
 - **Installed code beats this skill, and this skill beats stale docs.** Before writing code against a Future AGI SDK, confirm the names against the installed package (import it, read `help()`), or fetch the current docs page. `references/platform.md` explains how.
 - **Retired packages.** `ai-evaluation`, `agent-opt` and `agent-simulate` are retired. Install `agent-learning-kit` instead; it keeps the same `fi.evals`, `fi.opt` and `fi.simulate` imports. Many docs pages still show the old `pip install` lines, so translate them rather than copying them.
-- **One `fi` distribution per environment.** `futureagi` (prompts, datasets, knowledge bases, annotation queues) and `agent-learning-kit` (evals, Protect, simulate, optimize) both ship `fi/utils`. Installing both into one environment breaks whichever was installed first. Keep them in separate environments (for example the app and the eval/CI job), or use the MCP server or REST API for the other side.
+- **One `fi` distribution per environment.** `futureagi` (prompts, datasets, knowledge bases, annotation queues) and `agent-learning-kit` (evals, Protect, simulate, optimize) both install into the `fi` package. Up to `agent-learning-kit` 0.3.8 they overwrite each other's files, so one of them breaks; from 0.3.9 on they share none. Keep them in separate environments (for example the app and the eval/CI job), or use the MCP server or REST API for the other side.
 - **Secrets stay out of the transcript.** Credentials are `FI_API_KEY` and `FI_SECRET_KEY`, and `FI_BASE_URL` is needed only for self-hosted instances. Check whether a key is set by name (`[ -n "$FI_API_KEY" ]`, or grep env files for the variable name). Never print a value, read one back, or ask the user to paste one into chat.
 - **Data access order.** Use the Future AGI MCP tools when they're connected (call `whoami` first to confirm the org and workspace). Fall back to the SDK, then to the REST API.
 - **Spend and shared state need a yes.** Get explicit approval before anything that uses model credits or changes what teammates see: running evals, prompts, simulations or optimizations; turning on continuous eval tasks; creating, updating or deleting shared objects.
@@ -26,12 +26,23 @@ If the matching skill is installed, follow it. If it isn't, use the docs links i
 | The user wants to... | Skill | Start in the docs |
 | --- | --- | --- |
 | add tracing or observability, audit traces, fix missing spans, trace a coding agent | `futureagi-tracing` | https://docs.futureagi.com/docs/observe/quickstart |
-| choose metrics, run evals, score datasets, compare variants, run online evals on traces, calibrate a judge, gate CI | `futureagi-evals` | https://docs.futureagi.com/docs/evaluation |
-| find out why production is failing, triage errors, analyze conversations or cost | `futureagi-investigate` | https://docs.futureagi.com/docs/error-feed |
+| choose metrics, run evals, score datasets, compare variants, run online evals on traces, gate CI | `futureagi-evals` | https://docs.futureagi.com/docs/evaluation |
+| find out why production is failing, triage errors, read conversations | `futureagi-investigate` | https://docs.futureagi.com/docs/error-feed |
 | fix recurring failures end to end, optimize a prompt against real data, run an eval-driven loop | `futureagi-agent-improvement` | https://docs.futureagi.com/docs/optimization |
-| test an agent with simulated users, voice test calls, red-teaming, replays | `futureagi-simulate` | https://docs.futureagi.com/docs/simulation |
+| test an agent with simulated users, voice test calls, replays | `futureagi-simulate` | https://docs.futureagi.com/docs/environments |
 | move prompts out of code, version and label prompts, fetch them at runtime, tune a prompt | `futureagi-prompts` | https://docs.futureagi.com/docs/prompt |
 | route LLM traffic through the gateway, fallbacks, caching, budgets, runtime guardrails, Protect | `futureagi-gateway` | https://docs.futureagi.com/docs/command-center |
+| count, rank or compare numbers from production traces (SQL) | `futureagi-sql-analytics` | https://docs.futureagi.com/docs/observe |
+| get alerted, tune or mute an alert, build a dashboard | `futureagi-monitoring` | https://docs.futureagi.com/docs/observe |
+| make an app cheaper or faster and prove that quality held | `futureagi-reduce-cost` | https://docs.futureagi.com/docs/observe/concepts/token-and-cost |
+| measure retrieval and grounding of a knowledge-base app | `futureagi-evals` | https://docs.futureagi.com/docs/evaluation/builtin/retrieval-metrics |
+| find out why voice calls go wrong, score recordings | `futureagi-voice` | https://docs.futureagi.com/docs/observe/features/voice |
+| have people label or review answers, measure agreement, check a judge against people | `futureagi-human-review` | https://docs.futureagi.com/docs/annotations |
+| attack their own agent: jailbreaks, prompt injection, leaks, tool misuse | `futureagi-red-team` | https://docs.futureagi.com/docs/protect/guides/test-a-guardrail |
+| let Epoch fix failing cases, or check their own patch on them | `futureagi-epoch-auto-fix` | https://docs.futureagi.com/docs/environments/guides/run-epoch |
+| publish, promote, roll back or track agent skills in the skills library | `futureagi-skills-registry` | https://docs.futureagi.com/docs/cli/skills |
+| find out what Claude Code, Codex or Cursor waste or get wrong | `futureagi-coding-agent-audit` | https://docs.futureagi.com/docs/integrations/coding-agents |
+| test an MCP server they build, fix its tool names and descriptions | `futureagi-mcp-testing` | no page; the skill is the source |
 | switch from Langfuse, LangSmith, Braintrust, Arize, Raindrop or Helicone | `migrate-to-futureagi` | https://docs.futureagi.com/docs/get-started/migrate/langfuse |
 
 ## References in this skill

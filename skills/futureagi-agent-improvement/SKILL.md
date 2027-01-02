@@ -1,6 +1,6 @@
 ---
 name: futureagi-agent-improvement
-description: Improve an LLM app or agent end to end with Future AGI - turn production traces and error clusters into a failure taxonomy, a regression dataset and validated evaluators, then fix the prompt, tools or logic (by hand or with an optimizer), prove it with experiments and simulations, gate the release, and keep watching online. Use when the user wants to fix recurring production failures, make their agent better, set up an improvement or eval-driven development loop, optimize a prompt against real data, or "use evals to improve" an agent.
+description: Improve an agent end to end with Future AGI - from failures to dataset, evals, fix, experiment and release gate. Use to fix recurring failures, make an agent better over several steps, build an eval-driven loop, or optimize a prompt against real data.
 ---
 
 # Agent improvement loop
@@ -13,12 +13,14 @@ traces → failure taxonomy → regression dataset → evaluators (validated) �
       → online eval + alert → new failures flow back into the dataset
 ```
 
+**Another job?** Load that skill instead, if it is installed - only the reason for a failure: `futureagi-investigate`; an automatic fix by the platform: `futureagi-epoch-auto-fix`; only a cheaper or faster app: `futureagi-reduce-cost`.
+
 <!-- BEGIN shared/ground-rules.md (edit there, then run scripts/sync_shared.py) -->
 ## Ground rules
 
 - **Installed code beats this skill, and this skill beats stale docs.** Before writing code against a Future AGI SDK, confirm the names against the installed package (import it, read `help()`), or fetch the current docs page. `references/platform.md` explains how.
 - **Retired packages.** `ai-evaluation`, `agent-opt` and `agent-simulate` are retired. Install `agent-learning-kit` instead; it keeps the same `fi.evals`, `fi.opt` and `fi.simulate` imports. Many docs pages still show the old `pip install` lines, so translate them rather than copying them.
-- **One `fi` distribution per environment.** `futureagi` (prompts, datasets, knowledge bases, annotation queues) and `agent-learning-kit` (evals, Protect, simulate, optimize) both ship `fi/utils`. Installing both into one environment breaks whichever was installed first. Keep them in separate environments (for example the app and the eval/CI job), or use the MCP server or REST API for the other side.
+- **One `fi` distribution per environment.** `futureagi` (prompts, datasets, knowledge bases, annotation queues) and `agent-learning-kit` (evals, Protect, simulate, optimize) both install into the `fi` package. Up to `agent-learning-kit` 0.3.8 they overwrite each other's files, so one of them breaks; from 0.3.9 on they share none. Keep them in separate environments (for example the app and the eval/CI job), or use the MCP server or REST API for the other side.
 - **Secrets stay out of the transcript.** Credentials are `FI_API_KEY` and `FI_SECRET_KEY`, and `FI_BASE_URL` is needed only for self-hosted instances. Check whether a key is set by name (`[ -n "$FI_API_KEY" ]`, or grep env files for the variable name). Never print a value, read one back, or ask the user to paste one into chat.
 - **Data access order.** Use the Future AGI MCP tools when they're connected (call `whoami` first to confirm the org and workspace). Fall back to the SDK, then to the REST API.
 - **Spend and shared state need a yes.** Get explicit approval before anything that uses model credits or changes what teammates see: running evals, prompts, simulations or optimizations; turning on continuous eval tasks; creating, updating or deleting shared objects.
@@ -57,11 +59,11 @@ Create a dataset (`create_dataset`, `create_dataset_column`, `add_dataset_rows`)
 
 ### 4. Write evaluators that codify the taxonomy
 
-Write one evaluator per failure mode: deterministic where possible, otherwise a narrow judge. Validate each judge against labeled examples before trusting it (the `futureagi-evals` skill's judge-calibration reference). The taxonomy examples you already labeled are the first validation set.
+Write one evaluator per failure mode: deterministic where possible, otherwise a narrow judge. Before you trust a judge, check it against examples labeled by people (the `futureagi-human-review` skill, or the judge-calibration reference of `futureagi-evals`). The taxonomy examples that the user judged are a first check; your own labels don't count as human ones.
 
 ### 5. Measure the baseline
 
-Run the evaluators over the dataset with the **current** prompt and agent (`configure_dataset_evaluation`, then `run_dataset_evals`, or an experiment arm, after approval). Record the per-mode pass rates and the completed-versus-errored counts. Every later claim is relative to this.
+First replay the **current** prompt or agent on the frozen inputs and store its outputs. Evaluating the dataset alone only scores whatever outputs are already there. For platform prompts, use `add_dataset_prompt`; otherwise use the app's own runner. Then attach and run the evaluators (`configure_dataset_evaluation`, then `run_dataset_evals`). Alternatively, use a baseline experiment arm, which generates and scores the outputs in one step. Get approval first. Record the per-mode pass rates and the completed-versus-errored counts. Every later claim is relative to this.
 
 ### 6. Fix the layer that's actually broken
 
@@ -72,8 +74,8 @@ Match the fix to the failure mode's layer:
 | Prompt | A targeted edit, as a new prompt version (the `futureagi-prompts` skill), or an optimizer search ([references/optimize.md](references/optimize.md)) when you have a dataset and a trusted evaluator |
 | Tool schema or description | Sharpen when to call the tool and what its arguments mean. Wrong tool choice is usually a description problem |
 | Retrieval or knowledge | Fix chunking, filters or the source; don't paper over it in the prompt |
-| Logic or policy | Fix code paths, or add guards (Protect / gateway rules for safety classes) |
-| Model or routing | Try a different model or route as an experiment arm. Don't swap it blindly |
+| Logic or policy | Fix code paths, or add guards (Protect / gateway rules for safety classes). If the failure is an attack, test the fix with the `futureagi-red-team` skill |
+| Model or routing | Try a different model or route as an experiment arm. Don't swap it blindly. If the goal is a lower bill, use the `futureagi-reduce-cost` skill |
 
 Change one layer at a time, so the next step can attribute the result.
 
@@ -87,7 +89,7 @@ Change one layer at a time, so the next step can attribute the result.
 
 - Add the regression dataset and evaluators to CI (the `futureagi-evals` skill's CI gates reference), so the fix can't silently regress.
 - Ship with the user's approval. For prompts, that means a label move.
-- Turn on an online eval task for the target modes, with an alert (the `futureagi-evals` skill's online-evals reference).
+- Turn on an online eval task for the target modes, with an alert (the `futureagi-monitoring` skill).
 - Compare the same production metric over matching windows before and after the change.
 
 ### 9. Close the loop

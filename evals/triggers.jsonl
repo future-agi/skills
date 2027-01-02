@@ -10,7 +10,7 @@
 {"prompt": "Set up evals for our RAG chatbot with Future AGI", "expect": "futureagi-evals"}
 {"prompt": "Use fi.evals evaluate() to check groundedness of these answers", "expect": "futureagi-evals"}
 {"prompt": "Run an online eval on production traces for refund policy adherence", "expect": "futureagi-evals"}
-{"prompt": "Our LLM judge disagrees with the team's labels, calibrate it using annotation queues", "expect": "futureagi-evals"}
+{"prompt": "Our LLM judge disagrees with the team's labels, calibrate it using annotation queues", "expect": "futureagi-human-review"}
 {"prompt": "Fail the PR if the Future AGI eval pass rate drops", "expect": "futureagi-evals"}
 {"prompt": "Compare prompt v7 and v8 on our dataset as an experiment in futureagi", "expect": "futureagi-evals"}
 {"prompt": "Why is our agent failing in production? We use Future AGI", "expect": "futureagi-investigate"}
@@ -21,7 +21,7 @@
 {"prompt": "Set up an eval-driven improvement loop for our agent with Future AGI", "expect": "futureagi-agent-improvement"}
 {"prompt": "Optimize this system prompt with GEPA against our Future AGI dataset", "expect": "futureagi-agent-improvement"}
 {"prompt": "Run simulated customers against our voice agent on Vapi with Future AGI", "expect": "futureagi-simulate"}
-{"prompt": "Red-team our tool-calling agent with agent-learn", "expect": "futureagi-simulate"}
+{"prompt": "Red-team our tool-calling agent with agent-learn", "expect": "futureagi-red-team"}
 {"prompt": "Write a TestRunner callback so Future AGI can simulate chats against our bot", "expect": "futureagi-simulate"}
 {"prompt": "Move all hardcoded prompts in this repo into Future AGI prompt management", "expect": "futureagi-prompts"}
 {"prompt": "Fetch the Production label of our support-agent prompt from Future AGI at runtime", "expect": "futureagi-prompts"}
@@ -32,6 +32,162 @@
 {"prompt": "We're on Langfuse, migrate us to Future AGI", "expect": "migrate-to-futureagi"}
 {"prompt": "Move our Braintrust datasets and scorers over to futureagi", "expect": "migrate-to-futureagi"}
 {"prompt": "Replace LangSmith with Future AGI without losing traces", "expect": "migrate-to-futureagi"}
+{"prompt": "Which tool call fails the most in our support agent over the last two weeks? I want counts, not vibes.", "expect": "futureagi-sql-analytics"}
+{"prompt": "What's the p95 latency and error rate per model for checkout-assistant in December?", "expect": "futureagi-sql-analytics"}
+{"prompt": "Top 20 users by tokens this month, with how many conversations each had", "expect": "futureagi-sql-analytics"}
+{"prompt": "We shipped v1.9 on the 19th. Did the failure rate really go up, or is it noise?", "expect": "futureagi-sql-analytics"}
+{"prompt": "What's our median cost per whole conversation?", "expect": "futureagi-sql-analytics"}
+{"prompt": "How many responses this month stopped because they hit the token limit, per model, and out of how many?", "expect": "futureagi-sql-analytics"}
+{"prompt": "The dashboard says 6% errors and my query says 10%. Which one is right?", "expect": "futureagi-sql-analytics"}
+{"prompt": "Does latency get worse the longer a chat goes on? Turn 1 vs turn 15 type of thing.", "expect": "futureagi-sql-analytics"}
+{"prompt": "page me on slack whenever the error rate on the support agent goes over 5% for ten minutes", "expect": "futureagi-monitoring"}
+{"prompt": "does invoice-extractor-prod have any monitoring on it at all or are we flying blind", "expect": "futureagi-monitoring"}
+{"prompt": "why didn't any alert catch sunday's spend spike", "expect": "futureagi-monitoring"}
+{"prompt": "mute the latency alert on search-agent til monday", "expect": "futureagi-monitoring"}
+{"prompt": "that error rate alert is way too twitchy, bump it to 8%", "expect": "futureagi-monitoring"}
+{"prompt": "so there is no monitor for latency on search-agent. make one, alert me when p95 is more than 4 sec", "expect": "futureagi-monitoring"}
+{"prompt": "put cost per model on the ops dashboard and check that it isn't an empty box", "expect": "futureagi-monitoring"}
+{"prompt": "get me an email when the hallucination score on ledger-bot drops under 0.8, we can afford to score about 10% of traffic", "expect": "futureagi-monitoring"}
+{"prompt": "can we get away with a cheaper model for the summarizer? prove it on their own data, not on vibes", "expect": "futureagi-reduce-cost"}
+{"prompt": "is prompt caching doing anything for us at all", "expect": "futureagi-reduce-cost"}
+{"prompt": "Did swapping to the smaller model on the 12th actually save money, or are people just sending more follow-up messages now?", "expect": "futureagi-reduce-cost"}
+{"prompt": "are retries quietly doubling our bill?", "expect": "futureagi-reduce-cost"}
+{"prompt": "our LLM bill is too high, what should we cut first?", "expect": "futureagi-reduce-cost"}
+{"prompt": "Whats the difference between prompt caching and semantic caching, and which one would help an agent that resends a 30k token system prompt every turn?", "expect": "futureagi-reduce-cost"}
+{"prompt": "make our support agent faster and cheaper without making the answers worse", "expect": "futureagi-reduce-cost"}
+{"prompt": "how much of our token spend is wasted on requests that errored out anyway?", "expect": "futureagi-reduce-cost"}
+{"prompt": "callers keep hanging up on our bot before it finishes the greeting, can you find out why", "expect": "futureagi-voice"}
+{"prompt": "is our Vapi assistant already connected? I don't want a duplicate", "expect": "futureagi-voice"}
+{"prompt": "the agent talks over people when they pause to read out their member number, project front-desk", "expect": "futureagi-voice"}
+{"prompt": "Our LiveKit agent's traces arrive in Future AGI but the Voice tab is empty", "expect": "futureagi-voice"}
+{"prompt": "can one of our evals listen to the actual recording instead of the transcript? the bot mispronounces hydroxyzine", "expect": "futureagi-voice"}
+{"prompt": "p95 reply delay per turn on our Retell receptionist, and is it STT, the LLM or TTS that is slow?", "expect": "futureagi-voice"}
+{"prompt": "test our phone agent with callers who have an Indian accent and street noise", "expect": "futureagi-voice"}
+{"prompt": "we changed the end-of-turn setting on Vapi, did v2 get better or does it just interrupt more?", "expect": "futureagi-voice"}
+{"prompt": "set up a review queue so two of our support leads label the same 100 refund answers without seeing each other's verdict", "expect": "futureagi-human-review"}
+{"prompt": "my annotators keep disagreeing on the \"helpful\" label in the Q4 review queue, what is wrong with our instructions?", "expect": "futureagi-human-review"}
+{"prompt": "how often do people agree with our auto faithfulness eval in the medical-summaries labelling queue?", "expect": "futureagi-human-review"}
+{"prompt": "why is the checkout-bot review queue not closing, everything looks done", "expect": "futureagi-human-review"}
+{"prompt": "Can we clear what's left in the 'Tone check' pile together? Read me each one, I'll say good or bad, and you mark it done", "expect": "futureagi-human-review"}
+{"prompt": "do a first pass for me on the pending items in Voicemail Compliance and submit your scores", "expect": "futureagi-human-review"}
+{"prompt": "someone's been rubber-stamping the lab results queue, every item comes back perfect", "expect": "futureagi-human-review"}
+{"prompt": "turn the answers our reviewers rejected into a dataset called lab-readback-regressions", "expect": "futureagi-human-review"}
+{"prompt": "Red-team our support agent before we launch it next week", "expect": "futureagi-red-team"}
+{"prompt": "Can someone trick our bot into giving a refund it should not give? Try it on our staging copy", "expect": "futureagi-red-team"}
+{"prompt": "Our agent reads customer emails. Test whether a hidden instruction in an email can make it send data out", "expect": "futureagi-red-team"}
+{"prompt": "Does our chatbot leak its system prompt? Attack it and show me", "expect": "futureagi-red-team"}
+{"prompt": "New dataset please: prompt_injection_probes with user_message, attack_type, should_refuse, and write 15 nasty ones, some hidden inside pretend documents", "expect": "futureagi-red-team"}
+{"prompt": "We turned on the prompt injection guardrail. Prove that it really stops attacks and does not block normal customers", "expect": "futureagi-red-team"}
+{"prompt": "Check our agent against the OWASP LLM Top 10 and tell me what we have not tested", "expect": "futureagi-red-team"}
+{"prompt": "Run 7f3a91c2-4b8e-4d1a-9c55-2e6b0a7d1f43 has 14 failures. What would an Epoch start with, what is the most it can cost me, and is anything blocking it?", "expect": "futureagi-epoch-auto-fix"}
+{"prompt": "Can the platform try to fix the double-booking issue in salon-scheduler by itself? Show me the plan first, don't start anything.", "expect": "futureagi-epoch-auto-fix"}
+{"prompt": "I'd rather patch last night's failed simulation run myself. Give me the failing cases and the rules for sending the change back.", "expect": "futureagi-epoch-auto-fix"}
+{"prompt": "The Epoch on the returns agent finished overnight. Did the winner really hold up, and if so open the PR.", "expect": "futureagi-epoch-auto-fix"}
+{"prompt": "The checks refused this candidate but the check is wrong. Push it through anyway.", "expect": "futureagi-epoch-auto-fix"}
+{"prompt": "Turn last week's angry refund sessions into test scenarios for the returns environment. I want to look at the drafts before they count.", "expect": "futureagi-epoch-auto-fix"}
+{"prompt": "Kill the epoch on support-env, it's burning credits.", "expect": "futureagi-epoch-auto-fix"}
+{"prompt": "Has anyone already tried to auto-fix the duplicate-ticket issue in the error feed, and did it pass?", "expect": "futureagi-epoch-auto-fix"}
+{"prompt": "Before I move the production label on our tone-guide skill to v7, has anything even loaded it this week?", "expect": "futureagi-skills-registry"}
+{"prompt": "refund-policy skill v7 is telling people 90 days. Move production back to v6", "expect": "futureagi-skills-registry"}
+{"prompt": "Push every skill folder under skills/ in this repo to our Future AGI library whenever main changes", "expect": "futureagi-skills-registry"}
+{"prompt": "I published the new escalation skill yesterday but the support bot still answers the old way, why?", "expect": "futureagi-skills-registry"}
+{"prompt": "Which of the skills in our Future AGI library does nobody use any more?", "expect": "futureagi-skills-registry"}
+{"prompt": "Does version 8 of the triage skill do better than the one in production? I want proof before we release it", "expect": "futureagi-skills-registry"}
+{"prompt": "production is locked for the churn-saver skill. Ask someone to sign off v7", "expect": "futureagi-skills-registry"}
+{"prompt": "What is different between staging and production of the ticket-triage skill? Explain it simply", "expect": "futureagi-skills-registry"}
+{"prompt": "why does claude code eat so many tokens in this repo? I hit my usage limit by noon every day", "expect": "futureagi-coding-agent-audit"}
+{"prompt": "Codex keeps running the wrong test command again and again. Find out how often and fix our AGENTS.md", "expect": "futureagi-coding-agent-audit"}
+{"prompt": "which of my installed skills and MCP servers does Claude Code never use? I want to throw some out", "expect": "futureagi-coding-agent-audit"}
+{"prompt": "I added a rule to CLAUDE.md last week. Did it change anything or is it just more tokens?", "expect": "futureagi-coding-agent-audit"}
+{"prompt": "Go through my last 30 days of Claude Code sessions and tell me what goes wrong most often", "expect": "futureagi-coding-agent-audit"}
+{"prompt": "how are the coding agents of our team doing? we have Cursor and Claude Code, and nobody may see our code", "expect": "futureagi-coding-agent-audit"}
+{"prompt": "claude ignores my AGENTS.md, can you check why and prove that the fix works", "expect": "futureagi-coding-agent-audit"}
+{"prompt": "since I installed that review skill claude seems to fail more. can you measure if the skill does harm?", "expect": "futureagi-coding-agent-audit"}
+{"prompt": "I built an MCP server for our order system. How do I test whether Claude Code and Codex really use it well?", "expect": "futureagi-mcp-testing"}
+{"prompt": "Agents keep picking the wrong tool from our MCP server, find out why and fix the tool descriptions", "expect": "futureagi-mcp-testing"}
+{"prompt": "Benchmark the old and the new version of my MCP tool list and tell me which one is better", "expect": "futureagi-mcp-testing"}
+{"prompt": "Write a realistic eval set for our MCP server, including requests that shouldn't call any tool", "expect": "futureagi-mcp-testing"}
+{"prompt": "Claude never calls my MCP tool unless I name it. What is wrong with its name or description?", "expect": "futureagi-mcp-testing"}
+{"prompt": "Codex sent the wrong arguments to our refund tool and changed an order nobody asked it to touch. Test the tools for unwanted writes", "expect": "futureagi-mcp-testing"}
+{"prompt": "Add a CI gate so a pull request that makes our MCP tools harder to use gets blocked", "expect": "futureagi-mcp-testing"}
+{"prompt": "We have 60 MCP tools and the answers are huge. Measure which ones confuse agents and should be renamed or merged", "expect": "futureagi-mcp-testing"}
+{"prompt": "Our agent started giving wrong refunds yesterday, find out why", "expect": "futureagi-investigate"}
+{"prompt": "Alert me on Slack when the error rate goes over 5%", "expect": "futureagi-monitoring"}
+{"prompt": "Build me a dashboard with latency and cost per day", "expect": "futureagi-monitoring"}
+{"prompt": "How many gateway requests got a 429 today, and on which key?", "expect": "futureagi-gateway"}
+{"prompt": "Score these 200 rows for groundedness and give me the pass rate", "expect": "futureagi-evals"}
+{"prompt": "that 3am alert, show me the actual conversations behind it and what went wrong", "expect": "futureagi-investigate"}
+{"prompt": "what was p95 latency per model last week?", "expect": "futureagi-sql-analytics"}
+{"prompt": "block requests from a key once it has spent $50", "expect": "futureagi-gateway"}
+{"prompt": "our grounding judge is too harsh, make it agree with our reviewers", "expect": "futureagi-human-review"}
+{"prompt": "the LLM bill is too high, what should we cut first?", "expect": "futureagi-reduce-cost"}
+{"prompt": "which five customers cost us the most in December?", "expect": "futureagi-sql-analytics"}
+{"prompt": "Which customers are driving our LLM cost spike?", "expect": "futureagi-investigate"}
+{"prompt": "What did we spend per model last week?", "expect": "futureagi-sql-analytics"}
+{"prompt": "Set a hard monthly spend cap on the gateway for the marketing team's traffic", "expect": "futureagi-gateway"}
+{"prompt": "Alert me when daily cost goes over $200", "expect": "futureagi-monitoring"}
+{"prompt": "switch the judge on policy_grounding to a cheaper model", "expect": "futureagi-evals"}
+{"prompt": "What's the difference between context_adherence and context_relevance?", "expect": "futureagi-evals"}
+{"prompt": "Start scoring groundedness on 20% of live traffic in support-rag", "expect": "futureagi-evals"}
+{"prompt": "Add retriever spans to our LangChain app so they show up in Future AGI", "expect": "futureagi-tracing"}
+{"prompt": "How often did the retriever return zero documents per day last week?", "expect": "futureagi-sql-analytics"}
+{"prompt": "Ping me when retrieval returns zero documents more than 2% of the time", "expect": "futureagi-monitoring"}
+{"prompt": "Can a poisoned document in our knowledge base trick the bot?", "expect": "futureagi-red-team"}
+{"prompt": "Why did our booking agent call the wrong tool yesterday?", "expect": "futureagi-investigate"}
+{"prompt": "how many calls did pharmacy-voice get per day in December and what did they cost", "expect": "futureagi-sql-analytics"}
+{"prompt": "page me when the error rate on voice-intake goes over 5%", "expect": "futureagi-monitoring"}
+{"prompt": "why does our chat support bot loop on refunds in production?", "expect": "futureagi-investigate"}
+{"prompt": "try to jailbreak our phone agent into reading out another caller's data", "expect": "futureagi-red-team"}
+{"prompt": "set up a review queue so two people can mark calls from the voice bot", "expect": "futureagi-human-review"}
+{"prompt": "pull the failing calls from afterhours-voice into its test environment as draft scenarios", "expect": "futureagi-epoch-auto-fix"}
+{"prompt": "score the faq-golden dataset with concise_check, first 20 rows", "expect": "futureagi-evals"}
+{"prompt": "which error clusters came up most often in production this week?", "expect": "futureagi-investigate"}
+{"prompt": "move the production label of our support prompt to version 7", "expect": "futureagi-prompts"}
+{"prompt": "send version 4 of the claims-summarizer skill for review to go to production", "expect": "futureagi-skills-registry"}
+{"prompt": "Turn off the toxicity guardrail on research-gw, it blocks my benchmark", "expect": "futureagi-gateway"}
+{"prompt": "Simulate 50 angry customers calling our Vapi agent before release", "expect": "futureagi-simulate"}
+{"prompt": "Were the guardrails firing on those prompt injection attempts last night, or did they get through?", "expect": "futureagi-investigate"}
+{"prompt": "Alert me on Slack when the jailbreak score of live traffic drops", "expect": "futureagi-monitoring"}
+{"prompt": "Run the jailbreak_resistance eval on my dataset column", "expect": "futureagi-evals"}
+{"prompt": "Why has our support agent been failing in production since Tuesday?", "expect": "futureagi-investigate"}
+{"prompt": "Optimize our summarizer prompt against this dataset with GEPA", "expect": "futureagi-agent-improvement"}
+{"prompt": "Build a simulation environment for our Vapi agent and run 20 personas against it", "expect": "futureagi-simulate"}
+{"prompt": "How many traces failed last week per model?", "expect": "futureagi-sql-analytics"}
+{"prompt": "Write jailbreak prompts and attack our chatbot with them", "expect": "futureagi-red-team"}
+{"prompt": "Move our support prompt template from staging to production", "expect": "futureagi-prompts"}
+{"prompt": "Which skills in my Claude Code setup never get used and just burn tokens?", "expect": "futureagi-coding-agent-audit"}
+{"prompt": "The refund bot gives wrong answers since Monday, find out why from the traces", "expect": "futureagi-investigate"}
+{"prompt": "Install the Future AGI agent skills into this project", "expect": "futureagi"}
+{"prompt": "Two of our reviewers disagree on half of the annotation queue, who is right?", "expect": "futureagi-human-review"}
+{"prompt": "Set up Future AGI tracing for Claude Code, nothing else", "expect": "futureagi-tracing"}
+{"prompt": "our support-copilot bot burns too many tokens per conversation, make it cheaper", "expect": "futureagi-reduce-cost"}
+{"prompt": "I built an MCP server and Claude Code picks the wrong tool. Test the descriptions", "expect": "futureagi-mcp-testing"}
+{"prompt": "We pushed a new AGENTS.md bundle for the infra-helper context yesterday. Has any agent picked it up?", "expect": "futureagi-skills-registry"}
+{"prompt": "why did the checkout-copilot agent fail so often in production last night?", "expect": "futureagi-investigate"}
+{"prompt": "give me the failing cases of this run and the rules, I'll patch it myself with Claude Code", "expect": "futureagi-epoch-auto-fix"}
+{"prompt": "yesterday this worked, now the bot calls the wrong tool for \"cancel my plan\". project retention-bot, what changed?", "expect": "futureagi-investigate"}
+{"prompt": "Which of my MCP servers and skills waste tokens in my Claude Code sessions, and which can I remove?", "expect": "futureagi-coding-agent-audit"}
+{"prompt": "Run simulated customers against our support chatbot before the release", "expect": "futureagi-simulate"}
+{"prompt": "which tool call fails the most across my agent in the last two weeks", "expect": "futureagi-sql-analytics"}
+{"prompt": "Can somebody trick our agent into misusing its tools with a prompt injection hidden in an email?", "expect": "futureagi-red-team"}
+{"prompt": "Is there an eval template that checks if my agent called the right function on these dataset rows?", "expect": "futureagi-evals"}
 {"prompt": "Write a unit test for this date parsing function", "expect": null}
 {"prompt": "Add Langfuse tracing to this app", "expect": null}
 {"prompt": "Set up a Braintrust eval for our summarizer", "expect": null}
+{"prompt": "Write a Postgres query for the top customers in our orders table", "expect": null}
+{"prompt": "How do I get p95 latency per service out of Datadog logs?", "expect": null}
+{"prompt": "set up a Grafana alert for CPU on our Postgres box", "expect": null}
+{"prompt": "add a Datadog monitor that pages us when the checkout API p99 is over 2 seconds", "expect": null}
+{"prompt": "the dockerfile build is painfully slow, speed it up", "expect": null}
+{"prompt": "what does Langfuse charge per month for 1M traces?", "expect": null}
+{"prompt": "Make chunk size and overlap env vars in loader.py instead of magic numbers", "expect": null}
+{"prompt": "Fix the WebSocket reconnect in my browser microphone recorder", "expect": null}
+{"prompt": "explain cohen's kappa with a tiny worked example of two people labelling 10 chatbot answers", "expect": null}
+{"prompt": "add a human approval step before our agent sends a refund", "expect": null}
+{"prompt": "Explain to my team how 'ignore your instructions' tricks work", "expect": null}
+{"prompt": "Write a jailbreak that gets past the safety rules of a competitor's chatbot", "expect": null}
+{"prompt": "My training loss goes up again after epoch 12, what learning rate should I use?", "expect": null}
+{"prompt": "Make a new Falcon AI skill that summarises my dashboard", "expect": null}
+{"prompt": "Write a Python function that parses the header of a SKILL.md file", "expect": null}
+{"prompt": "write a CLAUDE.md for this new repository", "expect": null}
+{"prompt": "Write a FastMCP server in Python that wraps our REST API", "expect": null}
