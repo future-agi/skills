@@ -25,8 +25,19 @@ Start with meta-prompt or ProTeGi. Use GEPA when the budget allows and the cheap
 ## On the platform (MCP)
 
 1. The dataset needs a prompt output column created by **Run Prompt** (`add_dataset_prompt`). Optimization targets that column.
-2. Attach at least one eval template. The MCP schema doesn't enforce this, but runs need one.
-3. Call `create_optimization_run` with `name`, `column_id`, `optimizer_algorithm`, `optimizer_model_id`, `optimizer_config` with exactly the keys the chosen algorithm requires: `num_variations` for `random_search`, `min_examples`, `max_examples` and `n_trials` for `bayesian`, `task_description` and `num_rounds` for `metaprompt`, `max_metric_calls` for `gepa`. Unknown keys are rejected, and there's no `num_trials`; read the error and adjust, and `user_eval_template_ids`. This costs credits, so get approval and state the expected size.
+2. Attach at least one evaluation to the dataset. A run needs one, also where an older server's schema doesn't ask for it.
+3. Call `create_optimization_run` with `name`, `column_id`, `optimizer_algorithm`, `optimizer_model_id` (a model name; it writes the prompts and runs them), `user_eval_template_ids` (ids from `list_dataset_evaluations` with `eval_type: "user"`, not from `list_eval_templates`) and `optimizer_config`. Omit `optimizer_config` for the defaults, or send exactly the keys of the algorithm:
+
+   | Algorithm | Keys of `optimizer_config` |
+   | --- | --- |
+   | `random_search` | `num_variations` |
+   | `bayesian` | `min_examples`, `max_examples`, `n_trials` |
+   | `metaprompt` | `task_description`, `num_rounds` |
+   | `protegi` | `beam_size`, `num_gradients`, `errors_per_gradient`, `prompts_per_gradient`, `num_rounds` |
+   | `promptwizard` | `mutate_rounds`, `refine_iterations`, `beam_size` |
+   | `gepa` | `max_metric_calls` |
+
+   A missing or unknown key is refused, and the error names it (there is no `num_trials`). The run starts at once and costs credits, so state the expected size and get approval first.
 4. Poll `get_optimization_run`. The statuses are `not_started`, `pending` (a new run), `running`, `completed`, `failed` and `cancelled`. Stop at a terminal state; the UI calls `pending` "Queue". Re-running a cancelled run starts over.
 5. A run samples at most 50 rows, and the UI's default Max Metric Calls is 40.
 

@@ -44,7 +44,7 @@ An accepted export is not a complete trace. Do one small real task that uses a t
 
 | You see | Meaning | Do |
 | --- | --- | --- |
-| Only the root span; `dropped` above 0, but `issues: []` and exit code 0 | The platform refused the batch with the model and tool spans. Open bug on platform v1.68.3: https://github.com/future-agi/future-agi/issues/18337 | Use the local script until the fix is live, then test again |
+| Only the root span; `dropped` above 0, but `issues: []` and exit code 0 | The platform refused the batch with the model and tool spans. A bug in platform v1.68.3: https://github.com/future-agi/future-agi/issues/18337. The issue was closed on 31 December 2026, when the fix was merged. v1.68.3 is older and doesn't have the fix | On v1.68.3 use the local script. On a later release, test again |
 | `CAPTURE_TRANSCRIPT_LIMIT` | A prompt with more than 240 model and tool calls. Claude Code's exporter drops that **whole prompt** | See below |
 | Tools but no tokens in Cursor | `cursor-agent -p` print mode, or the transcript is late | Use the interactive CLI, wait 30 seconds |
 | Nothing for old sessions | There is no backfill | Use the local script for the time before setup |
