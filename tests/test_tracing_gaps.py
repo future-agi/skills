@@ -1,4 +1,4 @@
-"""Offline tests for calls that traceAI records twice, without tokens, or not at all.
+"""Offline tests for what traceAI records of each kind of call: once, twice, without tokens, or only after a close.
 
 A mock HTTP server on 127.0.0.1 answers as OpenAI and Anthropic; spans stay in memory.
 Environment: `pip install fi-instrumentation-otel traceAI-openai traceAI-anthropic traceAI-langchain openai anthropic
@@ -107,7 +107,7 @@ def tokens(span: dict) -> dict:
     return {k: v for k, v in span.items() if k.startswith("gen_ai.usage.")}
 
 
-# --- Anthropic: only messages.create is recorded ---------------------------------------
+# --- Anthropic: every way to call Messages leaves one complete span (0.1.15 and later) -----
 class Answer(BaseModel):
     answer: str
 
@@ -126,28 +126,27 @@ def anthropic_calls(client: Anthropic) -> dict:
         "messages.parse()": lambda: client.messages.parse(output_format=Answer, **args),
         "beta.messages.create()": lambda: client.beta.messages.create(**args),
         "beta.messages.stream()": lambda: stream(client.beta.messages),
+        "beta.messages.parse()": lambda: client.beta.messages.parse(output_format=Answer, **args),
     }
 
 
 AnthropicInstrumentor().instrument(tracer_provider=provider)
-for name, call in anthropic_calls(Anthropic(api_key="test", base_url=URL)).items():
-    spans, sent = spans_of(call)
-    want = 1 if name.startswith("messages.create") else 0
-    check(f"anthropic {name}: 1 request, {want} span(s)", (sent, len(spans)) == (1, want), (sent, spans))
-    if want:
-        check(f"anthropic {name} has tokens", bool(tokens(spans[0])) if spans else False, spans)
-
-# The workaround: the SDK's own spans, sent to the same provider.
-native = Anthropic(api_key="test", base_url=URL, open_telemetry={"tracer_provider": provider})
+clients = {
+    "anthropic": Anthropic(api_key="test", base_url=URL),
+    # The workaround for 0.1.14 and older sends the SDK's own spans to the same provider. It must not double a call.
+    "anthropic with open_telemetry": Anthropic(api_key="test", base_url=URL, open_telemetry={"tracer_provider": provider}),
+}
 with using_session("s-1"):
-    for name, call in anthropic_calls(native).items():
-        spans, _ = spans_of(call)
-        check(f"anthropic open_telemetry option, {name}: one span with model and tokens",
-              len(spans) == 1 and spans[0].get("gen_ai.request.model") == CLAUDE
-              and bool(tokens(spans[0])), spans)
-        if spans and not name.startswith("messages.create"):
-            check(f"anthropic SDK span of {name} has no span kind, session or text",
-                  not {"gen_ai.span.kind", "session.id", "input.value", "output.value"} & set(spans[0]), spans)
+    for client_name, client in clients.items():
+        for name, call in anthropic_calls(client).items():
+            spans, sent = spans_of(call)
+            check(f"{client_name}, {name}: 1 request, 1 span", (sent, len(spans)) == (1, 1), (sent, spans))
+            span = spans[0] if spans else {}
+            check(f"{client_name}, {name}: model, tokens, span kind and session",
+                  span.get("gen_ai.request.model") == CLAUDE and span.get("gen_ai.usage.input_tokens") == 3
+                  and span.get("gen_ai.span.kind") == "LLM" and span.get("session.id") == "s-1", span)
+            check(f"{client_name}, {name}: input and output",
+                  "ping" in str(span.get("input.value")) and "pong" in str(span.get("output.value")), span)
 AnthropicInstrumentor().uninstrument()
 
 # --- LangChain plus OpenAI: one call, two spans, two model names -------------------------
@@ -171,6 +170,13 @@ for options in ({}, {"stream_options": {"include_usage": True}}):
         model=ALIAS, messages=[{"role": "user", "content": "ping"}], stream=True, **options)))
     check(f"OpenAI stream with {options or 'no stream_options'}: one span, tokens {'recorded' if options else 'missing'}",
           len(spans) == 1 and bool(tokens(spans[0])) == bool(options), spans)
+
+# A stream that the app leaves early: no span until it is closed.
+left = client.chat.completions.create(model=ALIAS, messages=[{"role": "user", "content": "ping"}], stream=True)
+spans, _ = spans_of(lambda: next(left))
+check("OpenAI stream left early: no span yet", not spans, spans)
+spans, _ = spans_of(left.close)
+check("OpenAI stream closed early: one span", len(spans) == 1, spans)
 OpenAIInstrumentor().uninstrument()
 
 server.shutdown()

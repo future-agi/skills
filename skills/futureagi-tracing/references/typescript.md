@@ -28,8 +28,8 @@ registerInstrumentations({ tracerProvider, instrumentations: [new OpenAIInstrume
 | Missing project name | throws `FI_PROJECT_NAME is not set` | falls back to a default |
 | Global provider | `setGlobalTracerProvider: true` by default | `False` by default |
 | Batching | `batch: false` by default. `batch: true` may not take effect on OpenTelemetry JS 2.x, so verify export | `batch=True` |
-| Endpoint | `FI_BASE_URL`, then `FI_COLLECTOR_ENDPOINT`, then the cloud default, with `/tracer/v1/traces` appended. Also an `endpoint` option | `FI_BASE_URL` only |
-| Shutdown | no exit hook: `await tracerProvider.shutdown()` in scripts and serverless | atexit and signal handlers |
+| Endpoint | `FI_BASE_URL`, then `FI_COLLECTOR_ENDPOINT`, then the cloud default, with `/tracer/v1/traces` appended. Also an `endpoint` option | `FI_TRACES_URL` (1.5.0 and later), then `FI_BASE_URL`, then the cloud default |
+| Shutdown | no exit hook: `await tracerProvider.shutdown()` in scripts and serverless | flushes at a normal exit, not on SIGTERM |
 | Span kind key | `fi.span.kind` | `gen_ai.span.kind` |
 | Prompt template attributes | `llm.prompt_template.*` | `gen_ai.prompt.template.*` |
 

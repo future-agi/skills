@@ -1,6 +1,6 @@
 ---
 name: futureagi-tracing-python-frameworks
-description: Every Python traceAI instrumentor - framework signal, PyPI package, import, and instrument call, with publish status as of October 2026.
+description: Every Python traceAI instrumentor - framework signal, PyPI package, import, and instrument call, with publish status as of January 2027.
 ---
 
 # Python instrumentors
@@ -29,6 +29,7 @@ Unless a row says otherwise, the call is `from <module> import <Class>; <Class>(
 | `huggingface_hub` | `traceAI-huggingface` | `traceai_huggingface` | `HuggingFaceInstrumentor` |
 | `litellm` | `traceAI-litellm` | `traceai_litellm` | `LiteLLMInstrumentor` (instrument before importing `completion`) |
 | `portkey_ai` | `traceAI-portkey` | `traceai_portkey` | `PortkeyInstrumentor` |
+| `openai` client with MiniMax's `base_url` | `traceAI-minimax` | `traceai_minimax` | `MiniMaxInstrumentor` |
 
 ## Agent and orchestration frameworks
 
@@ -48,6 +49,7 @@ Unless a row says otherwise, the call is `from <module> import <Class>; <Class>(
 | `instructor` | `traceAI-instructor` | `traceai_instructor` | `InstructorInstrumentor` |
 | `guardrails` | `traceAI-guardrails` | `traceai_guardrails` | `GuardrailsInstrumentor` |
 | `mcp` (client or server) | `traceAI-mcp` | `traceai_mcp` | `MCPInstrumentor` |
+| `a2a` (`a2a-sdk` below 2) | `traceAI-a2a` | `traceai_a2a` | `A2AInstrumentor` |
 | `agno` | `traceai-agno[agno]` | `traceai_agno` | `configure_agno_tracing(tracer_provider=tp)`, called before importing agno |
 | `beeai_framework` | `traceai-beeai[beeai]` | `traceai_beeai` | `configure_beeai_tracing(tracer_provider=tp)` |
 | `strands` | `traceai-strands` | `traceai_strands` | `configure_strands_tracing(tracer_provider=tp)` |
@@ -75,9 +77,9 @@ These emit database-operation spans (`db.*` attributes, result counts and IDs). 
 | `pymongo` (vector search) | `traceAI-mongodb` | `traceai_mongodb` | `MongoDBInstrumentor` |
 | `redis` (vector search) | `traceAI-redis` | `traceai_redis` | `RedisInstrumentor` |
 
-## Not published yet
+## Not a traceAI package
 
-`traceAI-a2a` and `traceAI-minimax` exist in source but aren't on PyPI. The `traceai` one-line installer isn't published, and the PyPI name `traceai` belongs to an unrelated project. Use manual FITracer spans, or install from the traceAI repo only if the user accepts that.
+The PyPI name `traceai` belongs to an unrelated project. Never install it. For a library without a row here, use manual FITracer spans.
 
 ## Combining instrumentors
 

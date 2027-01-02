@@ -64,7 +64,7 @@ SELECT model, count() AS calls, uniqExact(trace_id) AS traces, round(sum(cost), 
 FROM c GROUP BY model ORDER BY usd DESC LIMIT 20
 ```
 
-- `cached_input_share` **null**: nobody recorded cached tokens (traceAI for LangChain 0.2.4 doesn't), so it says nothing about caching. **0**: they were recorded and nothing was cached.
+- `cached_input_share` **null**: nobody recorded cached tokens (traceAI-langchain doesn't, up to 0.2.5), so it says nothing about caching. **0**: they were recorded and nothing was cached.
 - `calls_at_zero`: usually a model without a price. If only the calls with cached tokens are zero, a custom price doesn't help: for a few senders (Anthropic's own C# telemetry, for example) the platform doesn't price those calls.
 - `calls_with_own_cost`: the app or the provider sent the cost with the span (`gen_ai.cost.total`). It wins over the price table.
 - **Check the price:** input tokens × input price + output tokens × output price should be close to `usd`. Several times off means a wrong custom price or an old price table, and then the ranking by dollars is wrong too. With the small model's prices, the same sum answers "what would this have cost on the small model?" Call that the best case: it assumes the same answer length and the same number of calls.

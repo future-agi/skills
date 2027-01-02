@@ -66,7 +66,7 @@ Follow [references/python.md](references/python.md) or [references/typescript.md
 1. **Not passing the provider.** `register()` doesn't set the global tracer provider by default, so `Instrumentor().instrument()` with no `tracer_provider=` captures **nothing**. Pass `tracer_provider=trace_provider` to every instrumentor, or call `register(..., set_global_tracer_provider=True)`, which LiveKit and Pipecat require.
 2. **Using the wrong project type.** `register()` defaults to `ProjectType.EXPERIMENT`. For app or production tracing, pass `project_type=ProjectType.OBSERVE`. OBSERVE projects reject `project_version_name`.
 3. **Loading keys too late.** Both `FI_API_KEY` and `FI_SECRET_KEY` are read once, when `register()` runs. Load `.env` before calling it. A missing key fails quietly.
-4. **Exiting before the flush.** Scripts, notebooks, serverless handlers and CLIs must call `trace_provider.force_flush()` before returning. Long-running servers flush on exit through handlers that `register()` installs.
+4. **Exiting before the flush.** Scripts, notebooks, serverless handlers and CLIs must call `trace_provider.force_flush()` before returning. Servers must call `trace_provider.shutdown()` in their shutdown hook: `register()` flushes at a normal exit only, and a container stop (SIGTERM) is none.
 
 Also: `pip install traceai` installs an unrelated package. The packages are `fi-instrumentation-otel` plus `traceAI-<framework>`.
 
@@ -101,13 +101,13 @@ Instrumentation isn't done when the code compiles.
 
 | Symptom | Likely cause |
 | --- | --- |
-| No traces at all | No `tracer_provider=` passed, keys missing when `register()` ran, the process exited before flushing, or a wrong `FI_BASE_URL` (self-hosted should point at the collector, `:4318`) |
+| No traces at all | No `tracer_provider=` passed, keys missing when `register()` ran, the process exited before flushing, or a wrong address on a self-hosted instance (`FI_TRACES_URL`, or `FI_BASE_URL`, must point at the collector, `:4318`) |
 | Traces in an "experiment" project | `project_type` left at its default |
 | LiteLLM calls missing | `from litellm import completion` ran before instrumenting. Instrument first, or call `litellm.completion` |
-| Session or user missing on some spans | Either the spans came from a raw OpenTelemetry tracer (some integrations use one), or the helper decorates a generator function, or an `async def` with `fi-instrumentation-otel` below 1.3.2. Use `with` or `async with` inside the function |
-| Some Anthropic calls have no span | `traceAI-anthropic` 0.1.14 records only `messages.create`, not `messages.stream()`, `messages.parse()` or `beta.messages`. See the framework notes in the Python reference |
+| Session or user missing on some spans | Either the spans came from a raw OpenTelemetry tracer (some integrations use one), or the helper decorates an `async def` with `fi-instrumentation-otel` below 1.3.2, or a generator with a version below 1.5.3. Upgrade, or use `with` or `async with` inside the function |
+| Some Anthropic calls have no span | `traceAI-anthropic` up to 0.1.14 records only `messages.create`, not `messages.stream()`, `messages.parse()` or `beta.messages`. Upgrade to 0.1.15 or later. If you can't, see the framework notes in the Python reference |
 | Streamed OpenAI calls have no tokens or cost | The request lacks `stream_options={"include_usage": True}` |
-| A stdio MCP server breaks after adding tracing | `register(verbose=True)` printed to stdout. Pass `verbose=False` |
-| Streaming spans never end | The app breaks out of the stream early. Spans close only when the stream is exhausted |
+| A stdio MCP server breaks after adding tracing | `register()` prints a banner, and `fi-instrumentation-otel` up to 1.5.2 prints it to stdout. Upgrade, or pass `verbose=False` |
+| A streamed call has no span | The app left the stream early and did not close it. The span is sent when the stream is read to its end or closed, so use `with stream:` or `stream.close()` |
 
 More: https://docs.futureagi.com/docs/observe/troubleshooting/missing-attributes

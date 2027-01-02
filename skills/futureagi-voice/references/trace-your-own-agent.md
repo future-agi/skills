@@ -5,7 +5,7 @@ description: Make a self-hosted voice agent (LiveKit, Pipecat or your own STT, L
 
 # Trace your own voice agent
 
-Versions checked in December 2026: `traceAI-livekit` 0.2.1 with `livekit-agents` 1.9.7, `traceAI-pipecat` 0.1.3 with `pipecat-ai` 1.19.0, `fi-instrumentation-otel` 1.5.2.
+Tried in December 2026 with `traceAI-livekit` 0.2.1 and `livekit-agents` 1.9.7, `traceAI-pipecat` 0.1.3 and `pipecat-ai` 1.19.0, `fi-instrumentation-otel` 1.5.2. The next releases (`traceAI-livekit` 0.2.2, `traceAI-pipecat` 0.1.4, `fi-instrumentation-otel` 1.5.3) were compared by reading their code; what differs is noted below.
 
 ## Why the calls do not appear
 
@@ -14,7 +14,7 @@ The Voice tab, the voice filters and `voiceCalls` evaluation tasks read one thin
 - LiveKit alone: the root is `agent_session`, kind `UNKNOWN`.
 - Pipecat alone: the root is `conversation`, kind `CHAIN`.
 
-In both cases the trace arrives and looks healthy, and no call is listed. So give each call its own root. (The docs page for LiveKit opens a root without duration, turns or transcript. The one for Pipecat does not mention the root.)
+In both cases the trace arrives and looks healthy, and no call is listed. From `traceAI-livekit` 0.2.2 and `traceAI-pipecat` 0.1.4 on, that root can hold the transcript, but its kind is the same. So give each call its own root. (The docs page for LiveKit opens a root without duration, turns or transcript. The one for Pipecat does not mention the root.)
 
 ## The wrapper
 
@@ -100,7 +100,7 @@ with voice_call(provider.get_tracer("voice"), ctx.job.id, "caller-81f", "livekit
 `pip install traceAI-pipecat "pipecat-ai[tracing]"`. Register as above, with `enable_http_attribute_mapping` from `traceai_pipecat`, before you build the worker. Pass `enable_tracing=True` to `PipelineWorker` (`PipelineTask` is the old name), then choose one:
 
 - **Full columns**: run the worker inside `with voice_call(...) as (call, turns)`, append the turns yourself, and set `ended_reason` on `call`.
-- **Smallest change**: `PipelineWorker(..., additional_span_attributes={"gen_ai.span.kind": "CONVERSATION", "session.id": call_id, "user.id": caller})`. The call is listed, but its transcript, duration and turn columns stay empty.
+- **Smallest change**: `PipelineWorker(..., additional_span_attributes={"gen_ai.span.kind": "CONVERSATION", "session.id": call_id, "user.id": caller})`. The call is listed, but its duration and turn columns stay empty. It has a transcript only from `traceAI-pipecat` 0.1.4 on, with `pipecat-ai` 1.13 or later; `FI_HIDE_INPUTS` or `FI_HIDE_OUTPUTS` leaves it out.
 
 Never both: two conversation spans in one trace are two calls.
 
@@ -136,13 +136,14 @@ The docs ship a checker with twelve gates. The walkthrough page prints its SHA-2
 curl -fsSL https://docs.futureagi.com/fi_verify_voice.py -o fi_verify_voice.py && shasum -a 256 fi_verify_voice.py
 export FI_PROJECT_NAME=front-desk-test  # preflight writes a fake one-second call here, or into a new project "preflight"
 python fi_verify_voice.py preflight
-# in the agent, AFTER enable_http_attribute_mapping(): import fi_verify_voice; fi_verify_voice.attach(provider)
+# in the agent, before or after enable_http_attribute_mapping() (see below): import fi_verify_voice; fi_verify_voice.attach(provider)
 python fi_verify_voice.py check         # after one call; set FI_VOICE_NO_RECORDING=1 when you store no audio
 ```
 
-- **Attach it after the mapping.** The mapping replaces the exporter, so a checker attached before it reports `V0 no spans captured`, although the call was sent.
+- **LiveKit, and Pipecat up to `traceAI-pipecat` 0.1.3: attach it after the mapping.** The mapping replaces the exporter, so a checker attached before it reports `V0 no spans captured`, although the call was sent.
+- **Pipecat from 0.1.4 on: attach it before the mapping.** The mapping now wraps the exporter and works on a copy, so a checker attached after it sees the unmapped spans, and `V11` fails.
 - `V3` and `V4` fail when the root has a parent or a second conversation span exists. `V7` needs a turn in which the caller spoke.
-- **On LiveKit `V11` fails even when all is well** (`traceAI-livekit` 0.2.1): the mapping works on a copy that the checker does not see. Open one LLM span in the project instead, and look for its model, input and output.
+- **On LiveKit `V11` fails even when all is well** (`traceAI-livekit` 0.2.1 and 0.2.2): the mapping works on a copy that the checker does not see. Open one LLM span in the project instead, and look for its model, input and output.
 - Set `FI_ENDPOINT` to your collector on a self-hosted install. The capture in `.fi_verify/` holds transcripts: keep it out of git.
 
 Then find the same call with `search_traces`.

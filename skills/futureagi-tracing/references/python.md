@@ -1,6 +1,6 @@
 ---
 name: futureagi-tracing-python
-description: Python traceAI setup - register(), instrumentors, FITracer spans and decorators, context helpers, masking with TraceConfig, and flushing (verified against fi-instrumentation-otel 1.1.0).
+description: Python traceAI setup - register(), instrumentors, FITracer spans and decorators, context helpers, masking with TraceConfig, and flushing (checked against fi-instrumentation-otel 1.5.3).
 ---
 
 # Python tracing setup
@@ -8,7 +8,7 @@ description: Python traceAI setup - register(), instrumentors, FITracer spans an
 Install the core plus one package per framework (see [python-frameworks.md](python-frameworks.md)):
 
 ```bash
-pip install "fi-instrumentation-otel>=1.1.0" traceAI-openai     # gRPC transport: fi-instrumentation-otel[grpc]
+pip install "fi-instrumentation-otel>=1.5.3" traceAI-openai     # gRPC transport: fi-instrumentation-otel[grpc]
 ```
 
 ## Register once, at startup, before the first model call
@@ -34,16 +34,18 @@ OpenAIInstrumentor().instrument(tracer_provider=trace_provider)   # without trac
 - `batch=True`
 - `set_global_tracer_provider=False`
 - `headers`
-- `verbose=True`, which prints a banner, so pass `False` for stdio servers
+- `verbose=True`, which prints a banner: to stderr since 1.5.3, before that to stdout, so pass `False` for stdio servers
 - `transport=Transport.HTTP` (`from fi_instrumentation import Transport`, **not** from `fi_types`)
 - `semantic_convention`
 - the 1.1.0 tuning options `max_queue_size`, `schedule_delay_millis`, `max_export_batch_size`, `export_timeout_millis`, `span_exporter`, `timeout`, `sampler` and `span_limits`
+- `trace_config` (1.5.3 and later; see Masking)
 
 Environment:
 
 - `FI_API_KEY` and `FI_SECRET_KEY` (both required)
 - `FI_BASE_URL` (default `https://api.futureagi.com`; HTTP export goes to `{FI_BASE_URL}/tracer/v1/traces`, and any path you add is replaced)
-- `FI_GRPC_URL` (default `https://grpc.futureagi.com`)
+- `FI_TRACES_URL` (1.5.0 and later): the collector's origin, when it isn't the one in `FI_BASE_URL`, as on a self-hosted instance
+- `FI_GRPC_URL` (default `https://grpc.futureagi.com`). Since 1.5.3 there is no default when `FI_BASE_URL` or `FI_TRACES_URL` names another host: gRPC then sends nothing and logs one warning
 - `FI_PROJECT_NAME`
 
 Where to put it: the app's entry point (`main.py`, the ASGI/WSGI factory, the worker bootstrap), executed once per process. With pre-fork servers (gunicorn, uWSGI, Celery), register in the post-fork or worker-init hook so each worker has its own exporter.
@@ -58,9 +60,9 @@ with using_attributes(session_id=conv.id, user_id=user.id,
     reply = agent.run(message)
 ```
 
-- Each helper works with `with` and `async with`. The decorator form works on plain functions, and since `fi-instrumentation-otel` 1.3.2 on `async def` and async generators. Below 1.3.2 those silently lose the context, and a decorated sync generator still does (as of 1.5.2): use `with` or `async with` inside the function. They set `session.id` (and `gen_ai.conversation.id`), `user.id`, `metadata` and `tag.tags`.
+- Each helper works with `with` and `async with`. The decorator form also works, with these limits in older versions: `async def` and async generators silently lose the context below `fi-instrumentation-otel` 1.3.2, and sync generators below 1.5.3. There, use `with` or `async with` inside the function. They set `session.id` (and `gen_ai.conversation.id`), `user.id`, `metadata` and `tag.tags`.
 - `using_attributes(prompt_template=, prompt_template_label=, prompt_template_version=, prompt_template_variables=)`, or `using_prompt_template(template=, label=, version=, variables=)`, links spans to a managed prompt.
-- They reach **FITracer spans and instrumentors built on FITracer** (OpenAI, Anthropic, LangChain and most others). Integrations that use a raw OpenTelemetry tracer don't pick them up, including the current Pydantic AI and vector-store instrumentors. Set those attributes explicitly there, and verify them in a real trace.
+- They reach **FITracer spans and instrumentors built on FITracer** (OpenAI, Anthropic, LangChain and most others). Spans from a raw OpenTelemetry tracer don't pick them up. Older packages write such spans, for example Pydantic AI before 0.2.0 and `traceAI-pinecone` up to 0.1.1. Upgrade those, set the attributes explicitly on your own raw spans, and verify them in a real trace.
 
 ## Manual spans for steps no instrumentor covers
 
@@ -81,20 +83,22 @@ with tracer.start_as_current_span("route-request", fi_span_kind=FiSpanKindValues
 
 - Span kinds: `TOOL`, `CHAIN`, `LLM`, `RETRIEVER`, `EMBEDDING`, `AGENT`, `RERANKER`, `GUARDRAIL`, `EVALUATOR`, `CONVERSATION`, `VECTOR_DB`, `A2A_CLIENT`, `A2A_SERVER` and `UNKNOWN`. The attribute key is `gen_ai.span.kind`; use `SpanAttributes` constants rather than hardcoded strings. Docs that show `fi.span.kind` for Python are out of date.
 - `set_input` and `set_output` raise `ValueError` on a span created without `fi_span_kind`.
-- Decorators support plain and `async def` functions only. For generators, open the span inside the function body instead.
+- Decorators support plain and `async def` functions, and since 1.3.2 generators. The output of a decorated generator is only the **last item** it yielded. For the whole text, open the span inside the function body and call `set_output`.
 - There's no `@tracer.llm`. Model calls should come from an instrumentor.
 
 ## Masking
 
-Pass `TraceConfig(hide_inputs=..., hide_outputs=..., hide_input_messages=..., hide_output_messages=..., hide_input_images=..., hide_input_text=..., hide_output_text=..., hide_embedding_vectors=..., hide_llm_invocation_parameters=..., base64_image_max_length=..., pii_redaction=...)` to FITracer-based instrumentors: `Instrumentor().instrument(tracer_provider=tp, config=cfg)`. Or set `FI_HIDE_*` and `FI_PII_REDACTION=true` (only the strings `"true"` and `"false"` are parsed).
+Pass `TraceConfig(hide_inputs=..., hide_outputs=..., hide_input_messages=..., hide_output_messages=..., hide_input_images=..., hide_input_text=..., hide_output_text=..., hide_embedding_vectors=..., hide_llm_invocation_parameters=..., base64_image_max_length=..., pii_redaction=...)` to FITracer-based instrumentors: `Instrumentor().instrument(tracer_provider=tp, config=cfg)`. Or set `FI_HIDE_*=true` and `FI_PII_REDACTION=true` in the environment.
 
-- **Not every integration honors this.** The current Pydantic AI and AutoGen instrumentors export prompt content through a raw tracer, ignoring `config`. Redact before the call, or don't enable them on sensitive paths.
+- **Spans that traceAI didn't write** (a raw OpenTelemetry tracer, LiveKit's and Pipecat's own spans) ignore `config`. Since `fi-instrumentation-otel` 1.5.3 the Future AGI exporter applies the hide settings to them too, from `FI_HIDE_*` or `register(trace_config=cfg)`. PII redaction reaches only LiveKit's and Pipecat's (`traceAI-livekit` 0.2.2, `traceAI-pipecat` 0.1.4): for others, redact before the call.
+- Older versions leak: Pydantic AI before 0.2.0 and AutoGen before 0.2.1 export prompts although `config` hides them. Upgrade before you enable them on sensitive paths.
+- Since 1.5.3 known formats of API keys and tokens are replaced with `<API_KEY>` by default. `FI_SECRET_REDACTION=false` turns that off.
 - Depending on the option, a hidden attribute is either **omitted** or replaced with `__REDACTED__`. PII redaction swaps in entity tokens such as `<EMAIL_ADDRESS>`.
 - Always check the exported attributes in a real trace.
 
 ## Flush and shutdown
 
-- Servers: `register()` installs atexit and SIGINT/SIGTERM handlers that flush and then call `sys.exit(0)`. If the app has its own signal handling, make sure it still exits cleanly.
+- Servers: `register()` flushes at a normal exit (`atexit`). Since 1.2.2 it installs no signal handlers, and a plain SIGTERM skips `atexit`, so stopping a container loses the last batch. Call `trace_provider.shutdown()` in the framework's shutdown hook. (1.1.0 and older catch SIGINT and SIGTERM themselves and call `sys.exit(0)`.)
 - Scripts, notebooks, serverless, CLIs: call `trace_provider.force_flush()` before returning, or use `batch=False` for simple processing.
 - `instrument()` runs once per process. A second call warns and does nothing. A library version the instrumentor doesn't support logs an error and leaves the library uninstrumented, so check the logs.
 
@@ -102,7 +106,7 @@ Pass `TraceConfig(hide_inputs=..., hide_outputs=..., hide_input_messages=..., hi
 
 - **OpenAI**: patches the client class, so clients created before `instrument()` are still traced.
 - **OpenAI streaming**: without `stream_options={"include_usage": True}` in the request, the span has no tokens, so no cost. That changes the app's request and adds a last chunk with empty `choices`, so ask first.
-- **Anthropic**: `traceAI-anthropic` 0.1.14 records only `messages.create()`, with or without `stream=True`. `messages.stream()`, `messages.parse()` and `beta.messages` leave no span and no warning. With `anthropic` 1.14 or later, `Anthropic(open_telemetry={"tracer_provider": trace_provider})` fills the gap with the SDK's own spans, and `create()` is still recorded once. Those spans have model and tokens, but no span kind, session, user, input or output.
+- **Anthropic**: use `traceAI-anthropic` 0.1.15 or later. It records `messages.create()`, `stream()` and `parse()`, and the same three on `beta.messages`, each with one complete span. Up to 0.1.14 only `messages.create()` leaves a span; the others leave none, and no warning. Only if you can't upgrade, and with `anthropic` 1.14 or later: `Anthropic(open_telemetry={"tracer_provider": trace_provider})` adds the SDK's own spans, which have model and tokens, but no span kind, session, user, input or output. Remove the option after the upgrade; it then changes nothing.
 - **LiteLLM**: instrument **before** `from litellm import completion`, or call `litellm.completion(...)`.
 - **LangChain and LangGraph**: `LangChainInstrumentor` covers both. Don't also add the OpenAI instrumentor for the same calls: each call then leaves two spans with the same tokens, so sums double. The model names can differ (`gpt-4o-mini` and `gpt-4o-mini-2024-07-18`), which hides it.
 - **OpenAI Agents SDK**: by default it replaces the SDK's own trace processors (`exclusive_processor=True`).
