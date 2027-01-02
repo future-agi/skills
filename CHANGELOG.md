@@ -21,6 +21,18 @@ Changes to the older skills:
 - Each task skill has an "Another job?" line that names the neighbour to load instead. Claude Code often shows skill names only (see the README), so a wrong first choice has to correct itself.
 - `futureagi-simulate` hands red-teaming to `futureagi-red-team`; `futureagi-investigate` hands alerts and dashboards to `futureagi-monitoring`; `futureagi-evals` hands label work to `futureagi-human-review`.
 - `futureagi-tracing`: the coding-agents reference is rewritten for `@traceai/agents` 0.1.0.
+- Tracing texts and tests follow the packages of 1 January 2027 (`fi-instrumentation-otel` 1.5.3, `traceAI-anthropic` 0.1.15, `traceAI-openai` 0.1.17, `traceAI-langchain` 0.2.5, `traceAI-livekit` 0.2.2, `traceAI-pipecat` 0.1.4), and name the older versions that still have a gap:
+  - Every Anthropic Messages call leaves a complete span from 0.1.15 on, also `messages.stream()`, `messages.parse()` and `beta.messages`. The workaround with the SDK's own spans is for 0.1.14 and older only.
+  - The context helpers keep session and user on generators from 1.5.3 on, the span decorators work on generators from 1.3.2 on, and the banner of `register()` goes to stderr from 1.5.3 on.
+  - `register()` doesn't flush on SIGTERM since 1.2.2: servers call `shutdown()` in their own hook.
+  - A streamed call that the app leaves early gets its span when the stream is closed.
+  - The hide settings also cover spans that traceAI didn't write, from 1.5.3 on.
+  - Self-hosted: `FI_TRACES_URL` in place of an explicit `HTTPSpanExporter`, which sends no keys since 1.5.2.
+  - `traceAI-a2a` and `traceAI-minimax` are on PyPI now.
+- `futureagi-voice`: what the new LiveKit and Pipecat packages change for the transcript and for the voice checker.
+- `futureagi-simulate`: provider keys and secrets go in through the app or the shell, not through the arguments of a tool call.
+- `futureagi-agent-improvement`: the config keys of all six optimizers, `protegi` and `promptwizard` included.
+- `futureagi-coding-agent-audit`: the platform bug that drops model and tool spans on v1.68.3 is fixed in the code after that release.
 - `install.sh` leaves links and folders alone that it did not make, stops on an unknown `--skill`, and makes a relative `.claude/skills` link.
 - The validator checks MCP tool names against a committed list, and `evals/run_triggers.py` measures routing with real Claude Code runs, also whether a wrong first choice hands over (`--follow`).
 

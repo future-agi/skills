@@ -24,7 +24,7 @@ Editing global client config changes the user's setup, so show the exact change 
 
 ## Choose what the agent may see
 
-The plain URL is right for almost everyone. Add options to it only for a reason:
+The plain URL is right for almost everyone. Add options to it only for a reason. **Older servers ignore all of them and list every tool**, so check with a `tools/list` before you rely on one, above all on `read_only`:
 
 | URL | What it does |
 | --- | --- |
@@ -33,7 +33,7 @@ The plain URL is right for almost everyone. Add options to it only for a reason:
 | `.../mcp?toolsets=core,simulation` | The common tools plus a whole group. Groups: `evaluations`, `datasets`, `annotations`, `optimization`, `observability`, `observability_eval_writes`, `error_feed`, `experiments`, `agents`, `simulation`, `epoch`, `prompts`, `skills`, `usage`, `gateway`, `dashboards` |
 | `.../mcp?toolsets=all` | Every tool, for clients that search tools by themselves |
 
-A client that can't change the URL can send the headers `X-MCP-Toolsets` and `X-MCP-Read-Only`. These options narrow what is shown; they never add rights that the sign-in didn't grant. A server that predates them ignores them and lists every tool: check with a `tools/list` before you rely on `read_only`.
+A client that can't change the URL can send the headers `X-MCP-Toolsets` and `X-MCP-Read-Only`. These options narrow what is shown; they never add rights that the sign-in didn't grant.
 
 For a script or CI without a browser, send an API key as the headers `X-Api-Key` and `X-Secret-Key`, read from the environment. Never write the values into a config file that is committed.
 
