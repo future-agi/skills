@@ -47,7 +47,7 @@ Changes to the older skills:
 
 ## 0.1.1 (2026-10-30)
 
-Corrections from an independent source-level verification pass: 39 findings, each confirmed by a second reviewer against the shipped packages and platform source.
+Corrections after checking the shipped packages and the platform source.
 
 - **tracing**:
   - `TraceConfig` and context helpers don't reach raw-tracer integrations (Pydantic AI, AutoGen, vector stores).

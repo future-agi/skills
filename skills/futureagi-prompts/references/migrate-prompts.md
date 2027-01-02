@@ -43,7 +43,7 @@ At each call site, replace the inline prompt with `Prompt.get_template_by_name(n
 - Fetch at the request path. The SDK caches for about 5 minutes per (name, label), so it doesn't hit the API on every request.
 - Make the label configurable (`PROMPT_LABEL`, defaulting to `Production`) so staging can test new versions.
 - Decide the fallback (bundled default text or fail fast) and say which you chose.
-- `futureagi` and `agent-learning-kit` can't share an environment. If the app also runs evals in-process, move the evals to a separate job or use MCP.
+- Up to `agent-learning-kit` 0.3.8, it and `futureagi` overwrite each other's files; keep them apart. If the app also runs evals in-process, move the evals to a separate job or use MCP.
 
 ## 5. Prove nothing changed
 

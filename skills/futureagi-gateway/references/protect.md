@@ -39,7 +39,7 @@ Signature: `protect(inputs: str | list[str], protect_rules: list[dict], action=.
   - Branch on the mode, or normalize the shape, before reading these fields.
 - **Keys must be in the environment.** Passing `fi_api_key=` and `fi_secret_key=` to `Protect()` doesn't help: it fails without the env vars, and when they're set the env vars win.
 - **Use Protect with platform keys** (`FI_*`), not gateway keys.
-- **Know the install cost.** `agent-learning-kit` is a heavy runtime dependency (LiteLLM, agent SDKs, OpenTelemetry), and it can't share an environment with `futureagi`. If the app already fetches prompts with `futureagi`, prefer gateway guardrails over adding Protect to the app process.
+- **Know the install cost.** `agent-learning-kit` is a heavy runtime dependency (LiteLLM, agent SDKs, OpenTelemetry), and up to 0.3.8 it and `futureagi` overwrite each other's files, so keep them apart. If the app already fetches prompts with `futureagi`, prefer gateway guardrails over adding Protect to the app process.
 
 ## Sharp edges
 

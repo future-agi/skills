@@ -44,7 +44,7 @@ Install them, then ask your agent for what you want, for example *"add Future AG
   - `register()` defaults to an *experiment* project, and instrumentors drop every span unless you pass `tracer_provider`.
   - `agentcc` with a `/v1` base URL calls `/v1/v1/...`.
   - `ai-evaluation`, `agent-opt` and `agent-simulate` are retired in favor of `agent-learning-kit`.
-  - `futureagi` and `agent-learning-kit` can't share an environment.
+  - Up to `agent-learning-kit` 0.3.8, it and `futureagi` overwrite each other's files; keep them apart.
 - **The data plane is included.** The plugin bundles the hosted Future AGI MCP server (`https://api.futureagi.com/mcp`, OAuth), so the agent can read traces, error clusters and eval results itself instead of asking you to look. Every skill still works over the SDK or REST API when MCP isn't connected.
 - **Workflows, not reference dumps.** Each skill is a procedure with human checkpoints (metric sets, taxonomies, label moves, spend) and a verification step. Methodology is built in: decision first, cheapest valid evaluator, judges validated against people, paired comparisons, count before concluding.
 - **Self-contained and safe.** Each skill installs on its own, with shared rules synced into every one. The skills never print secrets, and they ask before anything that spends credits or changes shared state.
