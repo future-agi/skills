@@ -1,11 +1,11 @@
 ---
 name: futureagi-tracing-python-frameworks
-description: Every Python traceAI instrumentor - framework signal, PyPI package, import, and instrument call, with publish status as of January 2027.
+description: The common Python traceAI instrumentors - framework signal, PyPI package, import and instrument call, as of January 2027 - and where to find the others.
 ---
 
 # Python instrumentors
 
-Unless a row says otherwise, the call is `from <module> import <Class>; <Class>().instrument(tracer_provider=trace_provider)`. Match the import at the AI call site. If the installed package's README disagrees with this table, the README wins.
+These are the common packages, not all of them. For a library without a row, see [below](#a-library-without-a-row). Unless a row says otherwise, the call is `from <module> import <Class>; <Class>().instrument(tracer_provider=trace_provider)`. Match the import at the AI call site. If the installed package's README disagrees with this table, the README wins.
 
 ## Model providers
 
@@ -79,11 +79,14 @@ These emit database-operation spans (`db.*` attributes, result counts and IDs). 
 
 ## Not a traceAI package
 
-The PyPI name `traceai` belongs to an unrelated project. Never install it. For a library without a row here, use manual FITracer spans.
+The PyPI name `traceai` belongs to an unrelated project. Never install it.
+
+## A library without a row
+
+Look for its package before you write manual spans: there are many more in [python/frameworks](https://github.com/future-agi/traceAI/tree/main/python/frameworks). The README in the library's folder has the install line and the call. Most names are `traceAI-<library>`; check that the package is on PyPI. Only when there is none, use manual FITracer spans.
 
 ## Combining instrumentors
 
 Instrument the highest-level framework the app uses (for example LangChain), and add provider instrumentors only for calls made outside that framework. For RAG evaluation, you need a **retriever** span that carries the retrieved documents. Framework instrumentors (LangChain, LlamaIndex) produce one, or you can add a manual FITracer span with `fi_span_kind=FiSpanKindValues.RETRIEVER`. Vector-store instrumentors add database latency and volume on top of that.
 
-Source: https://github.com/future-agi/traceAI/tree/main/python/frameworks
 Docs: https://docs.futureagi.com/docs/sdk/tracing/instrumentors (some class names there are wrong; this table matches the code)

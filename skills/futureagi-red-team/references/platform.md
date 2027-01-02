@@ -38,7 +38,7 @@ MCP mechanics that trip agents up:
 - Path IDs are UUIDs from a list tool, not names.
 - Tools marked `openWorldHint` (for example `run_dataset_evals`, `run_environment`, `run_prompt`) spend credits or call providers. `run_write_tool` can do anything a write tool can, so the same approval rules apply to it.
 
-## Packages (verified October 2026)
+## Packages (checked January 2027)
 
 | Need | Install | Import |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ MCP mechanics that trip agents up:
 | Gateway client | `agentcc` | `agentcc` |
 
 - **Retired**: `ai-evaluation`, `agent-opt` and `agent-simulate` were folded into `agent-learning-kit` under the same import names. Never install them.
-- **Conflict**: `futureagi` and `agent-learning-kit` both write `fi/__init__.py`, `fi/api/` and `fi/utils/`. If `agent-learning-kit` lands last, `import fi.prompt`, `fi.datasets` and `fi.client` fail with `ImportError` (`TemplateAlreadyExists`, `MAX_RAW_DATA_CHARACTERS`). If `futureagi` lands last, eval-template management, composite evals and ground-truth calls in `fi.evals` fail with a missing `Routes` attribute. Use separate environments. If one process truly needs both, install `agent-learning-kit` first and `futureagi` second, then avoid the `fi.evals` template-management APIs and do that work over MCP.
+- **Conflict**: `agent-learning-kit` up to 0.3.8 and `futureagi` both write `fi/__init__.py`, `fi/api/` and `fi/utils/`, so the one installed last overwrites the other. If that is `agent-learning-kit`, `import fi.prompt` fails with an `ImportError` (`TemplateAlreadyExists`). If it is `futureagi`, eval-template and ground-truth calls in `fi.evals` can fail with a missing `Routes` attribute. From 0.3.9 on the two share no files. Separate environments stay the safe choice. If one process truly needs both, use `agent-learning-kit` 0.3.9 or later. After an upgrade from an older one in a shared environment, run `pip install --force-reinstall --no-deps futureagi`, because the upgrade removes files that `futureagi` needs.
 - Confirm what's installed with `pip show <dist>` and an import before writing code. If the installed package and the docs disagree, the installed package wins.
 
 ## Reading the docs
@@ -67,7 +67,7 @@ Future AGI is open source (Apache 2.0) and self-hostable: https://docs.futureagi
 - **API clients** (evals, Protect, prompts, datasets, MCP at `<api>/mcp`): use the API origin, `http://localhost:8000` by default.
 - Both SDK families read `FI_BASE_URL`. When one process both traces and calls the API on a self-hosted instance:
   - Keep `FI_BASE_URL` on the **API origin**. Protect ignores its `fi_base_url=` argument, so the environment must be right for it.
-  - Give the tracer its own address: `FI_TRACES_URL=http://<host>:4318` (`fi-instrumentation-otel` 1.5.0 or later). Don't pass `span_exporter=HTTPSpanExporter(endpoint=...)` instead: since 1.5.2 it sends no keys to an address that neither `FI_BASE_URL` nor `FI_TRACES_URL` names, so no trace arrives. Below 1.5.0 that exporter is the only way, and it does send them.
+  - Give the tracer its own address: `FI_TRACES_URL=http://<host>:4318` (`fi-instrumentation-otel` 1.5.0 or later). Don't pass `span_exporter=HTTPSpanExporter(endpoint=...)` instead: since 1.5.1 it sends no keys to an address that neither `FI_BASE_URL` nor `FI_TRACES_URL` names, so no trace arrives. Below 1.5.0 that exporter is the only way, and it does send them.
   - Since 1.5.2 `register()` refuses to send keys over plain `http://`, except to localhost and, since 1.5.3, to private addresses. Use `https://` for any other host.
 - Some features are licensed, not open source, and need `EE_LICENSE_KEY`: Error Feed clustering, SSO/SAML, and the cluster RCA agent. Embedding-based evals and knowledge bases need the `ml` profile. Check https://docs.futureagi.com/docs/self-hosting/configuration/profiles before promising a feature.
 

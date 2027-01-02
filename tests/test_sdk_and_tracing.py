@@ -143,14 +143,14 @@ def exported(**options) -> tuple[str, dict, bytes]:
     """Path, headers and body of the request that one span of a plain OpenTelemetry tracer leaves."""
     received.clear()
     tracer_provider = register(project_type=ProjectType.OBSERVE, project_name="skills-export", batch=False, verbose=False, **options)
-    tracer_provider.get_tracer("app").start_span("raw-span", attributes={"gen_ai.input.messages": "PRIVATE-WORDS"}).end()
+    tracer_provider.get_tracer("app").start_span("raw-span", attributes={"gen_ai.input.messages": "PRIVATE-WORDS me@example.com"}).end()
     tracer_provider.force_flush()
     return received[0] if received else ("", {}, b"")
 
 
 path, headers, body = exported(span_exporter=HTTPSpanExporter(endpoint=f"{ORIGIN}/tracer/v1/traces"))
 check("explicit HTTPSpanExporter endpoint: the span arrives", path == "/tracer/v1/traces" and b"raw-span" in body, (path, body))
-check("explicit HTTPSpanExporter endpoint: no keys are sent (1.5.2+)", "x-api-key" not in headers, sorted(headers))
+check("explicit HTTPSpanExporter endpoint: no keys are sent (1.5.1+)", "x-api-key" not in headers, sorted(headers))
 os.environ["FI_TRACES_URL"] = ORIGIN
 path, headers, body = exported()
 check("FI_TRACES_URL: the span arrives (1.5.0+)", path == "/tracer/v1/traces" and b"raw-span" in body, (path, body))
@@ -158,6 +158,8 @@ check("FI_TRACES_URL: the keys are sent", headers.get("x-api-key") == os.environ
 check("without hide settings the text of a plain span is sent", b"PRIVATE-WORDS" in body, body)
 _, _, body = exported(trace_config=TraceConfig(hide_inputs=True))
 check("register(trace_config=) hides the text of a plain span (1.5.3+)", b"raw-span" in body and b"PRIVATE-WORDS" not in body, body)
+_, _, body = exported(trace_config=TraceConfig(pii_redaction=True))
+check("PII redaction does not reach a plain span (update the masking text if this fails)", b"me@example.com" in body, body)
 del os.environ["FI_TRACES_URL"]
 
 # --- the silent span drop: instrumentors need tracer_provider= ------------------------

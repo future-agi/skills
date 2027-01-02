@@ -26,11 +26,14 @@ Changes to the older skills:
   - The context helpers keep session and user on generators from 1.5.3 on, the span decorators work on generators from 1.3.2 on, and the banner of `register()` goes to stderr from 1.5.3 on.
   - `register()` doesn't flush on SIGTERM since 1.2.2: servers call `shutdown()` in their own hook.
   - A streamed call that the app leaves early gets its span when the stream is closed.
-  - The hide settings also cover spans that traceAI didn't write, from 1.5.3 on.
-  - Self-hosted: `FI_TRACES_URL` in place of an explicit `HTTPSpanExporter`, which sends no keys since 1.5.2.
+  - The hide settings also cover spans that traceAI didn't write, from 1.5.3 on. The replacement of personal data and API keys doesn't, except on LiveKit's and Pipecat's mapped spans.
+  - The table of Python instrumentors says that it holds the common packages, and where to find the others.
+  - TypeScript, checked against `@traceai/fi-core` 1.4.3: `register()` installs the context manager, session and user reach `@traceai/openai` spans, `FI_TRACES_URL` works, and `openai` 6 and 7 are traced.
+  - Self-hosted: `FI_TRACES_URL` in place of an explicit `HTTPSpanExporter`, which sends no keys to such an address since 1.5.1.
   - `traceAI-a2a` and `traceAI-minimax` are on PyPI now.
 - `futureagi-voice`: what the new LiveKit and Pipecat packages change for the transcript and for the voice checker.
 - `futureagi-simulate`: provider keys and secrets go in through the app or the shell, not through the arguments of a tool call.
+- All skills: `futureagi` and `agent-learning-kit` overwrite each other's files only up to `agent-learning-kit` 0.3.8.
 - `futureagi-agent-improvement`: the config keys of all six optimizers, `protegi` and `promptwizard` included.
 - `futureagi-coding-agent-audit`: the platform bug that drops model and tool spans on v1.68.3 is fixed in the code after that release.
 - `install.sh` leaves links and folders alone that it did not make, stops on an unknown `--skill`, and makes a relative `.claude/skills` link.
