@@ -22,7 +22,7 @@ Docs hub: https://docs.futureagi.com/docs/environments. Concepts: https://docs.f
 
 Read each tool's schema on the live server before calling it; the descriptions carry the exact request bodies. These tools replace the older scenario and run-test tools. If the server has no `preflight_environment_build`, it predates this flow.
 
-**Keep provider keys and secrets out of the chat.** An argument of a tool call is part of the transcript, also in the write-only fields `credential_values`, `env_values` and `secret_values`. Let the user connect the agent in the app (**Agents > New agent**) and continue with its version, or send the key from the shell, where the variable is exported. With approval:
+**Keep provider keys and secrets out of the chat.** An argument of a tool call is part of the transcript, whatever the server does with it. This holds for `credential_values`, `env_values`, `secret_values`, `api_key`, `livekit_api_key`, `livekit_api_secret` and `websocket_headers`. Let the user connect the agent in the app (**Agents > New agent**) and continue with its version, or send the key from the shell, where the variable is exported. With approval:
 
 ```bash
 # body.json: the body of preflight_environment_build, without credential_values
@@ -32,7 +32,7 @@ curl --fail-with-body -sS "${FI_BASE_URL:-https://api.futureagi.com}/simulate/ap
   -H "Content-Type: application/json" --data-binary @- | jq .
 ```
 
-Retell takes `RETELL_API_KEY`, LiveKit `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`. The build takes the same body at `/simulate/api/harness-jobs/`, with an `Idempotency-Key` header. A code agent takes its secrets in `env_values` at `/simulate/agents/connect/`.
+Retell takes `RETELL_API_KEY`, LiveKit `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`. The build takes the same body at `/simulate/api/harness-jobs/`, with an `Idempotency-Key` header. `create_agent` has its key fields at `/simulate/agent-definitions/create/`, and a code agent takes its secrets in `env_values` at `/simulate/agents/connect/`. To add or replace a secret later, send `{"kind": "credentials", "secret_values": {...}}` to `/simulate/agent-definitions/{agent_id}/versions/change/`, which is `change_agent_version`. All of these are POST.
 
 1. Get the agent ready.
    - Platform agent: first check `list_agents` and `list_harness_environments` (with `agent_definition_id`). If the agent already has a `completed` environment, go to step 4. Otherwise go to step 2. The build creates the agent and its first version, or, for a Vapi or Retell assistant built before, adds a version to the agent it already made. A LiveKit or phone body also needs `target_system_prompt`: use the agent's `description` or ask the user. For an agent already registered in the app or with `create_agent`, don't ask for its keys again: poll `get_agent_version` until its check passes, call `get_build_preflight`, and when `ok` is true send the version body to `create_environment_build`. An agent stored without a key, URL or number can't be built.
